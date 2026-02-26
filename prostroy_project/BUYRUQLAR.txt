@@ -1,0 +1,17 @@
+# ProStroy — Qo'lda bajarish buyruqlari (agar .bat ishlamasa)
+
+# 1. Katalogga kirish
+cd "C:\Users\user\Desktop\prostroy_project (1)\prostroy_project"
+
+# 2. Migratsiyalar
+python manage.py makemigrations
+python manage.py migrate
+
+# 3. Barcha eski mahsulotlarni o'chirib, yangisini yuklash
+python manage.py load_sample_data --reset
+
+# 4. Rasmlarni mahsulotlarga biriktirish
+python manage.py assign_product_images
+
+# 5. Serverni ishga tushirish
+python manage.py runserver

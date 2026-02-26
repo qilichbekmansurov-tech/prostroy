@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Biz haqimizda - ProStroy{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<div style="background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-light) 100%); color:white; padding:80px 0; text-align:center;">
+    <div class="container">
+        <div style="font-size:64px; margin-bottom:20px;">🏗️</div>
+        <h1 style="font-size:3rem; font-weight:800; margin-bottom:15px;">ProStroy haqida</h1>
+        <p style="font-size:1.15rem; color:#b0bec5; max-width:600px; margin:0 auto;">O'zbekistondagi eng yirik qurilish materiallari online do'koni</p>
+    </div>
+</div>
+
+<div style="padding: 80px 0;">
+    <div class="container">
+
+        <!-- Stats -->
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:24px; margin-bottom:70px;">
+                <div style="background:white; border-radius:16px; padding:30px; text-align:center; box-shadow:var(--shadow);">
+                <div style="font-size:48px; margin-bottom:10px;">📦</div>
+                <div style="font-size:2.5rem; font-weight:900; color:var(--primary);">5000+</div>
+                <div style="color:var(--text-gray); font-weight:500;">Mahsulot turi</div>
+            </div>
+            <div style="background:white; border-radius:16px; padding:30px; text-align:center; box-shadow:var(--shadow);">
+                <div style="font-size:48px; margin-bottom:10px;">😊</div>
+                <div style="font-size:2.5rem; font-weight:900; color:var(--primary);">15 000+</div>
+                <div style="color:var(--text-gray); font-weight:500;">Mamnun mijoz</div>
+            </div>
+            <div style="background:white; border-radius:16px; padding:30px; text-align:center; box-shadow:var(--shadow);">
+                <div style="font-size:48px; margin-bottom:10px;">📅</div>
+                <div style="font-size:2.5rem; font-weight:900; color:var(--primary);">10+</div>
+                <div style="color:var(--text-gray); font-weight:500;">Yil tajriba</div>
+            </div>
+            <div style="background:white; border-radius:16px; padding:30px; text-align:center; box-shadow:var(--shadow);">
+                <div style="font-size:48px; margin-bottom:10px;">🚚</div>
+                <div style="font-size:2.5rem; font-weight:900; color:var(--primary);">24/7</div>
+                <div style="color:var(--text-gray); font-weight:500;">Yetkazib berish</div>
+            </div>
+        </div>
+
+        <!-- About Text -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; margin-bottom:70px;">
+            <div>
+                <div class="section-badge">💡 Bizning maqsad</div>
+                <h2 class="section-title" style="text-align:left; margin-bottom:20px;">Sifat va ishonch - bizning tamoyilimiz</h2>
+                <p style="color:var(--text-gray); line-height:1.8; margin-bottom:15px;">
+                    ProStroy 2014 yilda tashkil etilgan va bugungi kunda O'zbekistondagi eng ishonchli qurilish materiallari ta'minotchisiga aylangan.
+                </p>
+                <p style="color:var(--text-gray); line-height:1.8; margin-bottom:15px;">
+                    Biz har bir mijozimizga yuqori sifatli xizmat ko'rsatishga intilamiz. Barcha mahsulotlarimiz sertifikatlangan va sifat tekshiruvidan o'tgan.
+                </p>
+                <p style="color:var(--text-gray); line-height:1.8;">
+                    Qurilish, ta'mirlash yoki bezak ishlari uchun kerakli har qanday materiallarni bizdan topishingiz mumkin. Mutaxassislarimiz har qanday savolga javob berishga tayyor.
+                </p>
+            </div>
+            <div style="background:var(--light-bg); border-radius:20px; padding:40px; text-align:center;">
+                <div style="font-size:100px; margin-bottom:20px;">🏗️</div>
+                <h3 style="font-size:1.4rem; font-weight:700; color:var(--secondary);">ProStroy</h3>
+                <p style="color:var(--text-gray);">Qurilish. Yangilash. Yaratish.</p>
+            </div>
+        </div>
+
+        <!-- Values -->
+        <div class="section-header">
+            <div class="section-badge">⭐ Qadriyatlar</div>
+            <h2 class="section-title">Nima uchun bizni tanlashadi?</h2>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:24px;">
+            <div style="background:white; border-radius:16px; padding:30px; box-shadow:var(--shadow); border-top:4px solid var(--primary);">
+                <div style="font-size:40px; margin-bottom:15px;">✅</div>
+                <h3 style="font-weight:700; margin-bottom:10px;">Sertifikatlangan mahsulotlar</h3>
+                <p style="color:var(--text-gray); font-size:14px; line-height:1.7;">Barcha mahsulotlarimiz tegishli sertifikatlarga ega va sifat standartlariga javob beradi.</p>
+            </div>
+            <div style="background:white; border-radius:16px; padding:30px; box-shadow:var(--shadow); border-top:4px solid var(--primary);">
+                <div style="font-size:40px; margin-bottom:15px;">💰</div>
+                <h3 style="font-weight:700; margin-bottom:10px;">Raqobatbardosh narxlar</h3>
+                <p style="color:var(--text-gray); font-size:14px; line-height:1.7;">Biz bevosita ishlab chiqaruvchilar bilan hamkorlik qilamiz, shuning uchun narxlarimiz past.</p>
+            </div>
+            <div style="background:white; border-radius:16px; padding:30px; box-shadow:var(--shadow); border-top:4px solid var(--primary);">
+                <div style="font-size:40px; margin-bottom:15px;">🚚</div>
+                <h3 style="font-weight:700; margin-bottom:10px;">Tez yetkazib berish</h3>
+                <p style="color:var(--text-gray); font-size:14px; line-height:1.7;">Toshkent shahrida 1-2 kun, viloyatlarga 3-5 kun ichida yetkazib beramiz.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

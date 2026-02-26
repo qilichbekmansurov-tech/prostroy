@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Savat - ProStroy{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-section">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'shop:home' %}">🏠 Bosh sahifa</a>
+            <span class="breadcrumb-sep">›</span>
+            <span>Savat</span>
+        </div>
+    </div>
+</div>
+
+<div style="padding:40px 0; background:var(--light-bg);">
+    <div class="container">
+        <h1 style="font-size:1.8rem; font-weight:800; color:var(--secondary); margin-bottom:24px;">
+            🛒 Savat
+            {% if cart.total_items > 0 %}
+            <span style="font-size:1rem; font-weight:500; color:var(--text-gray);">({{ cart.total_items }} ta)</span>
+            {% endif %}
+        </h1>
+
+        {% if cart.items.all %}
+        <div style="display:grid; grid-template-columns:1fr 340px; gap:24px; align-items:flex-start;">
+
+            <!-- Cart Items -->
+            <div>
+                {% if not request.user.is_authenticated %}
+                <div style="background:linear-gradient(135deg,#e3f2fd,#bbdefb); border-radius:12px; padding:16px 20px; margin-bottom:20px; display:flex; align-items:center; gap:12px;">
+                    <span style="font-size:24px;">ℹ️</span>
+                    <div>
+                        <strong>Buyurtma berish uchun kirish kerak</strong>
+                        <p style="font-size:13px; color:#555; margin-top:4px;">
+                            <a href="{% url 'shop:login' %}?next={% url 'shop:checkout' %}" style="color:var(--primary); font-weight:700;">Kirish</a>
+                            yoki
+                            <a href="{% url 'shop:register' %}?next={% url 'shop:checkout' %}" style="color:var(--primary); font-weight:700;">Ro'yxatdan o'tish</a>
+                            — mahsulotlar savatda saqlanadi!
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div style="background:white; border-radius:16px; overflow:hidden; box-shadow:0 2px 16px rgba(0,0,0,0.06);">
+                    <table class="cart-table" style="width:100%; border-collapse:collapse;">
+                        <thead style="background:var(--light-bg);">
+                            <tr>
+                                <th style="padding:14px 20px; text-align:left; font-size:13px; color:var(--text-gray);">Mahsulot</th>
+                                <th style="padding:14px 12px; text-align:center; font-size:13px; color:var(--text-gray);">Narx</th>
+                                <th style="padding:14px 12px; text-align:center; font-size:13px; color:var(--text-gray);">Miqdor</th>
+                                <th style="padding:14px 12px; text-align:center; font-size:13px; color:var(--text-gray);">Jami</th>
+                                <th style="padding:14px 12px; text-align:center; font-size:13px; color:var(--text-gray);"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart.items.all %}
+                            <tr style="border-top:1px solid var(--border);" data-item-id="{{ item.id }}">
+                                <td style="padding:16px 20px;">
+                                    <div style="display:flex; gap:14px; align-items:center;">
+                                        <a href="{{ item.product.get_absolute_url }}">
+                                        {% if item.product.image %}
+                                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}"
+                                             style="width:70px; height:70px; border-radius:10px; object-fit:cover;">
+                                        {% else %}
+                                        <div style="width:70px; height:70px; border-radius:10px; background:var(--light-bg); display:flex; align-items:center; justify-content:center; font-size:28px;">
+                                            {{ item.product.category.icon }}
+                                        </div>
+                                        {% endif %}
+                                        </a>
+                                        <div>
+                                            <a href="{{ item.product.get_absolute_url }}"
+                                               style="font-weight:700; font-size:14px; color:var(--secondary);">{{ item.product.name|truncatechars:45 }}</a>
+                                            <div style="font-size:12px; color:var(--text-gray); margin-top:3px;">{{ item.product.category.name }}</div>
+                                            {% if not item.product.is_in_stock %}
+                                            <div style="font-size:12px; color:#dc3545; margin-top:3px;">⚠️ Stokda yo'q</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="padding:16px 12px; text-align:center;">
+                                    <span style="font-weight:700; color:var(--primary);">{{ item.product.price|floatformat:0 }}</span>
+                                    <span style="font-size:12px; color:var(--text-gray);"> so'm</span>
+                                </td>
+                                <td style="padding:16px 12px; text-align:center;">
+                                    <form action="{% url 'shop:update_cart' item.id %}" method="post"
+                                          class="cart-update-form" style="display:flex; align-items:center; justify-content:center; gap:6px;">
+                                        {% csrf_token %}
+                                        <button type="button" class="qty-btn qty-minus"
+                                                style="width:28px; height:28px; border:1px solid var(--border); border-radius:6px; background:white; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center;">−</button>
+                                        <input type="number" name="quantity" value="{{ item.quantity }}"
+                                               min="1" max="{{ item.product.stock }}"
+                                               class="cart-qty-input"
+                                               style="width:50px; text-align:center; border:1px solid var(--border); border-radius:6px; padding:4px; font-size:14px; font-weight:700;">
+                                        <button type="button" class="qty-btn qty-plus"
+                                                style="width:28px; height:28px; border:1px solid var(--border); border-radius:6px; background:white; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center;">+</button>
+                                    </form>
+                                </td>
+                                <td style="padding:16px 12px; text-align:center;">
+                                    <span class="item-subtotal" style="font-weight:800; font-size:15px;">{{ item.subtotal|floatformat:0 }} so'm</span>
+                                </td>
+                                <td style="padding:16px 12px; text-align:center;">
+                                    <form action="{% url 'shop:remove_from_cart' item.id %}" method="post" class="remove-form">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                                style="background:none; border:none; color:#dc3545; cursor:pointer; font-size:20px; padding:4px;"
+                                                title="O'chirish" onclick="return confirm('Mahsulotni savatdan o\'chirish?')">🗑️</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; margin-top:16px; flex-wrap:wrap; gap:10px;">
+                    <a href="{% url 'shop:product_list' %}" class="btn btn-light">← Xaridni davom ettirish</a>
+                    <form method="post" action="{% url 'shop:cart_detail' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="clear_cart" value="1">
+                    </form>
+                </div>
+            </div>
+
+            <!-- Summary -->
+            <div style="background:white; border-radius:16px; padding:24px; box-shadow:0 2px 16px rgba(0,0,0,0.06); position:sticky; top:100px;">
+                <h3 style="font-size:1.1rem; font-weight:800; color:var(--secondary); margin-bottom:20px;">📋 Buyurtma jami</h3>
+
+                <div style="display:flex; justify-content:space-between; padding:8px 0; font-size:14px; border-bottom:1px solid var(--border);">
+                    <span>Mahsulotlar ({{ cart.total_items }} ta):</span>
+                    <span id="cart-total-display" style="font-weight:700;">{{ cart.total_price|floatformat:0 }} so'm</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:8px 0; font-size:14px; border-bottom:1px solid var(--border);">
+                    <span>Yetkazib berish:</span>
+                    <span style="color:var(--success); font-weight:600;">Bepul 🎉</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:12px 0; font-size:18px; font-weight:800; color:var(--primary);">
+                    <span>JAMI:</span>
+                    <span id="cart-grand-total">{{ cart.total_price|floatformat:0 }} so'm</span>
+                </div>
+
+                {% if request.user.is_authenticated %}
+                <a href="{% url 'shop:checkout' %}" class="btn btn-primary btn-lg"
+                   style="width:100%; text-align:center; margin-top:8px; font-size:15px;">
+                    💳 Buyurtma berish
+                </a>
+                {% else %}
+                <a href="{% url 'shop:login' %}?next={% url 'shop:checkout' %}"
+                   class="btn btn-primary btn-lg"
+                   style="width:100%; text-align:center; margin-top:8px; font-size:15px;">
+                    🔑 Kirish va buyurtma berish
+                </a>
+                <a href="{% url 'shop:register' %}?next={% url 'shop:checkout' %}"
+                   class="btn btn-light btn-lg"
+                   style="width:100%; text-align:center; margin-top:10px; font-size:14px;">
+                    ✍️ Ro'yxatdan o'tish
+                </a>
+                <p style="font-size:12px; color:var(--text-gray); text-align:center; margin-top:10px;">
+                    Ro'yxatdan o'tsangiz, savatdagi mahsulotlar saqlanadi
+                </p>
+                {% endif %}
+
+                <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border); text-align:center;">
+                    <div style="display:flex; justify-content:center; gap:12px; font-size:24px; margin-bottom:6px;">💵 💳 🏦</div>
+                    <p style="font-size:12px; color:var(--text-gray);">Naqd pul, karta yoki bank o'tkazmasi</p>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+        <div style="text-align:center; padding:80px 20px; background:white; border-radius:16px; box-shadow:0 2px 16px rgba(0,0,0,0.06);">
+            <div style="font-size:80px; margin-bottom:20px;">🛒</div>
+            <h3 style="font-size:1.5rem; font-weight:700; color:var(--secondary); margin-bottom:10px;">Savat bo'sh</h3>
+            <p style="color:var(--text-gray); margin-bottom:24px;">Mahsulotlar katalogiga o'ting va xarid qiling</p>
+            <a href="{% url 'shop:product_list' %}" class="btn btn-primary btn-lg">🛍️ Xarid qilish</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Cart AJAX updates
+document.querySelectorAll('.cart-update-form').forEach(form => {
+    const qtyInput = form.querySelector('.cart-qty-input');
+    const minusBtn = form.querySelector('.qty-minus');
+    const plusBtn = form.querySelector('.qty-plus');
+    const row = form.closest('tr');
+
+    function updateCart(newQty) {
+        if (newQty < 1) return;
+        const max = parseInt(qtyInput.max) || 9999;
+        newQty = Math.min(newQty, max);
+        qtyInput.value = newQty;
+
+        const formData = new FormData(form);
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                // subtotal yangilash
+                if (data.item_subtotal) {
+                    const subtotalEl = row.querySelector('.item-subtotal');
+                    if (subtotalEl) subtotalEl.textContent = formatNum(data.item_subtotal) + ' so\'m';
+                }
+                // cart total yangilash
+                if (data.cart_total) {
+                    document.getElementById('cart-total-display').textContent = formatNum(data.cart_total) + ' so\'m';
+                    document.getElementById('cart-grand-total').textContent = formatNum(data.cart_total) + ' so\'m';
+                }
+                // badge
+                document.querySelectorAll('.cart-badge').forEach(el => {
+                    el.textContent = data.cart_count;
+                    el.style.display = data.cart_count > 0 ? 'flex' : 'none';
+                });
+            }
+        })
+        .catch(() => form.submit());
+    }
+
+    if (minusBtn) minusBtn.addEventListener('click', () => updateCart(parseInt(qtyInput.value) - 1));
+    if (plusBtn) plusBtn.addEventListener('click', () => updateCart(parseInt(qtyInput.value) + 1));
+    if (qtyInput) {
+        let timeout;
+        qtyInput.addEventListener('input', () => {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => updateCart(parseInt(qtyInput.value) || 1), 600);
+        });
+    }
+});
+
+function formatNum(n) {
+    return parseInt(parseFloat(n)).toLocaleString('uz-UZ');
+}
+</script>
+{% endblock %}

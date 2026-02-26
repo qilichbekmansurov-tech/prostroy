@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - ProStroy{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-section">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'shop:home' %}">🏠 Bosh sahifa</a>
+            <span class="breadcrumb-sep">›</span>
+            <a href="{% url 'shop:category_detail' product.category.slug %}">{{ product.category.name }}</a>
+            <span class="breadcrumb-sep">›</span>
+            <span>{{ product.name|truncatechars:40 }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="product-detail-section">
+    <div class="container">
+        <div class="row" style="align-items:flex-start;">
+
+            <!-- Images -->
+            <div style="width:480px; flex-shrink:0;">
+                <div class="product-detail-images">
+                    <div class="main-image">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="main-img">
+                        {% else %}
+                            <div style="font-size:120px;">{{ product.category.icon }}</div>
+                        {% endif %}
+                    </div>
+                    {% if product.image2 or product.image3 %}
+                    <div class="thumb-images">
+                        {% if product.image %}<div class="thumb-img active"><img src="{{ product.image.url }}" alt=""></div>{% endif %}
+                        {% if product.image2 %}<div class="thumb-img"><img src="{{ product.image2.url }}" alt=""></div>{% endif %}
+                        {% if product.image3 %}<div class="thumb-img"><img src="{{ product.image3.url }}" alt=""></div>{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Info -->
+            <div style="flex:1; min-width:0;">
+                <div class="product-detail-info">
+                    <!-- Badges -->
+                    <div style="display:flex; gap:8px; margin-bottom:15px;">
+                        {% if product.is_new %}<span class="badge badge-new">YANGI</span>{% endif %}
+                        {% if product.discount_percent > 0 %}<span class="badge badge-sale">-{{ product.discount_percent }}%</span>{% endif %}
+                        {% if product.is_featured %}<span class="badge badge-featured">⭐ TOP</span>{% endif %}
+                    </div>
+
+                    <h1>{{ product.name }}</h1>
+
+                    <div class="product-meta">
+                        <span>👁️ {{ product.views }} marta ko'rilgan</span>
+                        {% if product.brand %}<span>🏷️ {{ product.brand }}</span>{% endif %}
+                        <span>📦 {{ product.category.name }}</span>
+                        {% if avg_rating > 0 %}
+                        <span>⭐ {{ avg_rating|floatformat:1 }} ({{ review_count }} sharh)</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="product-detail-price">
+                        <span class="price-big">{{ product.price|floatformat:0 }} so'm</span>
+                        <span class="price-unit" style="font-size:16px; color:#666;"> / {{ product.unit }}</span>
+                        {% if product.old_price %}
+                        <span class="price-old-detail">{{ product.old_price|floatformat:0 }} so'm</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Stock -->
+                    <div style="margin-bottom:20px; font-size:15px;">
+                        {% if product.is_in_stock %}
+                            <span style="color:var(--success); font-weight:600;">✅ Omborda mavjud: {{ product.stock }} {{ product.unit }}</span>
+                        {% else %}
+                            <span style="color:#dc3545; font-weight:600;">❌ Omborda yo'q</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Add to cart -->
+                    {% if product.is_in_stock %}
+                    <form class="add-to-cart-form" action="{% url 'shop:add_to_cart' product.id %}" method="post" style="margin-bottom:25px;">
+                        {% csrf_token %}
+                        <div class="qty-selector">
+                            <label>Miqdori:</label>
+                            <div class="qty-control">
+                                <button type="button" class="qty-btn" data-action="minus">−</button>
+                                <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}">
+                                <button type="button" class="qty-btn" data-action="plus">+</button>
+                            </div>
+                            <span style="color:var(--text-gray); font-size:14px;">{{ product.unit }}</span>
+                        </div>
+                        <div style="display:flex; gap:12px;">
+                            <button type="submit" class="btn btn-primary btn-lg" style="flex:1;">
+                                🛒 Savatga qo'shish
+                            </button>
+                            <a href="{% url 'shop:checkout' %}" class="btn btn-dark btn-lg">Hozir sotib olish</a>
+                        </div>
+                    </form>
+                    {% else %}
+                    <div style="margin-bottom:25px;">
+                        <button class="btn btn-light btn-lg" disabled style="width:100%; cursor:not-allowed; opacity:0.6;">
+                            ❌ Tugagan
+                        </button>
+                    </div>
+                    {% endif %}
+
+                    <!-- Product Details -->
+                    <div style="background:var(--light-bg); border-radius:12px; padding:20px; margin-bottom:25px;">
+                        <h3 style="font-size:16px; font-weight:700; margin-bottom:15px;">📋 Mahsulot haqida</h3>
+                        <ul class="product-features-list">
+                            <li><strong>Kategoriya:</strong> {{ product.category.name }}</li>
+                            {% if product.brand %}<li><strong>Brend:</strong> {{ product.brand }}</li>{% endif %}
+                            <li><strong>O'lchov birligi:</strong> {{ product.unit }}</li>
+                            {% if product.weight %}<li><strong>Og'irligi:</strong> {{ product.weight }} kg</li>{% endif %}
+                            <li><strong>Holati:</strong> {% if product.is_in_stock %}Mavjud{% else %}Tugagan{% endif %}</li>
+                        </ul>
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <h3 style="font-size:16px; font-weight:700; margin-bottom:12px;">📝 Tavsif</h3>
+                        <p style="color:var(--text-gray); line-height:1.8;">{{ product.description }}</p>
+                    </div>
+
+                    <!-- Delivery info -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:25px;">
+                        <div style="background:white; border:1px solid var(--border); border-radius:10px; padding:15px; text-align:center;">
+                            <div style="font-size:24px; margin-bottom:5px;">🚚</div>
+                            <div style="font-size:13px; font-weight:600;">Tez yetkazish</div>
+                            <div style="font-size:12px; color:var(--text-gray);">1-2 kun</div>
+                        </div>
+                        <div style="background:white; border:1px solid var(--border); border-radius:10px; padding:15px; text-align:center;">
+                            <div style="font-size:24px; margin-bottom:5px;">🔄</div>
+                            <div style="font-size:13px; font-weight:600;">Qaytarish</div>
+                            <div style="font-size:12px; color:var(--text-gray);">14 kun</div>
+                        </div>
+                        <div style="background:white; border:1px solid var(--border); border-radius:10px; padding:15px; text-align:center;">
+                            <div style="font-size:24px; margin-bottom:5px;">✅</div>
+                            <div style="font-size:13px; font-weight:600;">Kafolat</div>
+                            <div style="font-size:12px; color:var(--text-gray);">Sifat kafolati</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reviews -->
+<div style="padding: 50px 0; background:white;">
+    <div class="container">
+        <h2 style="font-size:1.8rem; font-weight:800; color:var(--secondary); margin-bottom:30px;">
+            💬 Sharhlar {% if review_count %}<span style="color:var(--text-gray); font-size:1rem;">({{ review_count }} ta)</span>{% endif %}
+        </h2>
+
+        <div class="row" style="align-items:flex-start;">
+            <!-- Review Form -->
+            <div style="width:380px; flex-shrink:0;">
+                <div class="form-card">
+                    <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:5px;">Sharh qoldiring</h3>
+                    {% if user.is_authenticated %}
+                    {% if user_review %}
+                    <p style="color:var(--text-gray); font-size:14px; margin-bottom:20px;">Siz allaqachon sharh qoldirdingiz. Tahrirlash:</p>
+                    {% else %}
+                    <p style="color:var(--text-gray); font-size:14px; margin-bottom:20px;">Mahsulot haqidagi fikringizni ulashing</p>
+                    {% endif %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label>Reyting</label>
+                            <input type="hidden" name="rating" id="rating-input" value="5">
+                            <div class="star-rating" style="font-size:28px; cursor:pointer; display:flex; gap:4px; margin-bottom:8px;">
+                                {% for i in "12345" %}
+                                <span class="star" data-value="{{ forloop.counter }}"
+                                      style="transition:all 0.2s;">⭐</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Sharh</label>
+                            <textarea name="comment" class="form-control" rows="4" placeholder="Mahsulot haqida fikringizni yozing..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Sharh yuborish</button>
+                    </form>
+                    {% else %}
+                    <p style="color:var(--text-gray); margin-bottom:20px;">Sharh qoldirish uchun tizimga kiring</p>
+                    <a href="{% url 'shop:login' %}" class="btn btn-primary btn-block">Kirish</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Reviews List -->
+            <div style="flex:1;">
+                {% if reviews %}
+                <div style="display:flex; flex-direction:column; gap:16px;">
+                    {% for review in reviews %}
+                    <div style="background:var(--light-bg); border-radius:12px; padding:20px;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                            <div>
+                                <strong>{{ review.user.get_full_name|default:review.user.username }}</strong>
+                                <span style="color:var(--accent); margin-left:10px;">
+                                    {% for i in "12345" %}{% if forloop.counter <= review.rating %}⭐{% endif %}{% endfor %}
+                                </span>
+                            </div>
+                            <span style="font-size:13px; color:var(--text-gray);">{{ review.created_at|date:"d.m.Y" }}</span>
+                        </div>
+                        <p style="color:var(--text-dark); line-height:1.6; font-size:15px;">{{ review.comment }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="text-align:center; padding:60px 20px; color:var(--text-gray);">
+                    <div style="font-size:48px; margin-bottom:15px;">💬</div>
+                    <p>Hali sharhlar yo'q. Birinchi bo'ling!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Related Products -->
+{% if related_products %}
+<div style="padding: 60px 0;">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">🔗 Bog'liq</div>
+            <h2 class="section-title">O'xshash mahsulotlar</h2>
+        </div>
+        <div class="products-grid">
+            {% for product in related_products %}
+            {% include 'shop/partials/product_card.html' %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

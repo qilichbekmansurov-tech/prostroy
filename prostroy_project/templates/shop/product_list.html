@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Mahsulotlar - ProStroy{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-section">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'shop:home' %}">🏠 Bosh sahifa</a>
+            <span class="breadcrumb-sep">›</span>
+            <span>Barcha mahsulotlar</span>
+        </div>
+    </div>
+</div>
+
+<div style="padding: 40px 0;">
+    <div class="container">
+        <div class="row" style="align-items:flex-start;">
+
+            <!-- Sidebar Filter -->
+            <div style="width:250px; flex-shrink:0;">
+                <div class="filter-sidebar">
+                    <h3 style="font-size:18px; font-weight:800; color:var(--secondary); margin-bottom:20px;">🔍 Filtr</h3>
+
+                    <form method="get">
+                        {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+
+                        <div class="filter-section">
+                            <div class="filter-title">Kategoriyalar</div>
+                            <div style="display:flex; flex-direction:column; gap:8px;">
+                                <a href="{% url 'shop:product_list' %}" 
+                                   style="padding:6px 10px; border-radius:6px; font-size:14px; {% if not active_category %}background:var(--primary); color:white;{% else %}color:var(--text-dark);{% endif %}">
+                                    Barcha kategoriyalar
+                                </a>
+                                {% for cat in categories %}
+                                <a href="?category={{ cat.slug }}{% if query %}&q={{ query }}{% endif %}"
+                                   style="padding:6px 10px; border-radius:6px; font-size:14px; {% if active_category.slug == cat.slug %}background:var(--primary); color:white;{% else %}color:var(--text-dark);{% endif %}">
+                                    {{ cat.icon }} {{ cat.name }}
+                                </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="filter-section">
+                            <div class="filter-title">Narx oralig'i (so'm)</div>
+                            <div style="display:flex; gap:10px; margin-bottom:10px;">
+                                <input type="number" name="min_price" placeholder="Dan" value="{{ min_price }}"
+                                       class="form-control" style="padding:8px; font-size:13px;">
+                                <input type="number" name="max_price" placeholder="Gacha" value="{{ max_price }}"
+                                       class="form-control" style="padding:8px; font-size:13px;">
+                            </div>
+                            {% if active_category %}
+                            <input type="hidden" name="category" value="{{ active_category.slug }}">
+                            {% endif %}
+                            <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Filtrlash</button>
+                        </div>
+                    </form>
+
+                    <div class="filter-section">
+                        <div class="filter-title">Saralash</div>
+                        <div style="display:flex; flex-direction:column; gap:6px;">
+                            <a href="?{% if active_category %}category={{ active_category.slug }}&{% endif %}sort=newest{% if query %}&q={{ query }}{% endif %}" 
+                               style="padding:6px 10px; border-radius:6px; font-size:14px; {% if sort == 'newest' or not sort %}background:var(--light-bg);{% endif %}">📅 Yangiligi bo'yicha</a>
+                            <a href="?{% if active_category %}category={{ active_category.slug }}&{% endif %}sort=price_asc{% if query %}&q={{ query }}{% endif %}"
+                               style="padding:6px 10px; border-radius:6px; font-size:14px; {% if sort == 'price_asc' %}background:var(--light-bg);{% endif %}">💰 Narxi (arzon)</a>
+                            <a href="?{% if active_category %}category={{ active_category.slug }}&{% endif %}sort=price_desc{% if query %}&q={{ query }}{% endif %}"
+                               style="padding:6px 10px; border-radius:6px; font-size:14px; {% if sort == 'price_desc' %}background:var(--light-bg);{% endif %}">💰 Narxi (qimmat)</a>
+                            <a href="?{% if active_category %}category={{ active_category.slug }}&{% endif %}sort=name{% if query %}&q={{ query }}{% endif %}"
+                               style="padding:6px 10px; border-radius:6px; font-size:14px; {% if sort == 'name' %}background:var(--light-bg);{% endif %}">🔤 Nomi bo'yicha</a>
+                            <a href="?{% if active_category %}category={{ active_category.slug }}&{% endif %}sort=popular{% if query %}&q={{ query }}{% endif %}"
+                               style="padding:6px 10px; border-radius:6px; font-size:14px; {% if sort == 'popular' %}background:var(--light-bg);{% endif %}">🔥 Mashhur</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products -->
+            <div style="flex:1; min-width:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+                    <div>
+                        <h1 style="font-size:1.8rem; font-weight:800; color:var(--secondary);">
+                            {% if active_category %}{{ active_category.icon }} {{ active_category.name }}{% else %}Barcha mahsulotlar{% endif %}
+                        </h1>
+                        <p style="color:var(--text-gray); font-size:14px;">{{ total_count }} ta mahsulot topildi{% if query %} "{{ query }}" bo'yicha{% endif %}</p>
+                    </div>
+                </div>
+
+                {% if products %}
+                <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:20px;">
+                    {% for product in products %}
+                    {% include 'shop/partials/product_card.html' %}
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="text-align:center; padding:80px 20px; background:white; border-radius:16px;">
+                    <div style="font-size:64px; margin-bottom:20px;">🔍</div>
+                    <h3 style="font-size:1.4rem; font-weight:700; color:var(--secondary); margin-bottom:10px;">Mahsulot topilmadi</h3>
+                    <p style="color:var(--text-gray);">Filtr yoki qidiruv shartlarini o'zgartiring</p>
+                    <a href="{% url 'shop:product_list' %}" class="btn btn-primary" style="margin-top:20px;">Tozalash</a>
+                </div>
+                {% endif %}
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                <div style="display:flex; justify-content:center; gap:8px; margin-top:40px; flex-wrap:wrap;">
+                    {% if page_obj.has_previous %}
+                    <a href="?{% if active_category %}category={{ active_category.slug }}&{% endif %}{% if query %}q={{ query }}&{% endif %}{% if sort %}sort={{ sort }}&{% endif %}page={{ page_obj.previous_page_number }}" class="btn btn-light">‹ Oldingi</a>
+                    {% endif %}
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <span class="btn btn-primary">{{ num }}</span>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <a href="?{% if active_category %}category={{ active_category.slug }}&{% endif %}{% if query %}q={{ query }}&{% endif %}{% if sort %}sort={{ sort }}&{% endif %}page={{ num }}" class="btn btn-light">{{ num }}</a>
+                        {% endif %}
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                    <a href="?{% if active_category %}category={{ active_category.slug }}&{% endif %}{% if query %}q={{ query }}&{% endif %}{% if sort %}sort={{ sort }}&{% endif %}page={{ page_obj.next_page_number }}" class="btn btn-light">Keyingi ›</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

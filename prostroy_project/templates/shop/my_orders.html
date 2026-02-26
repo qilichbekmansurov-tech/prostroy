@@ -1,0 +1,369 @@
+{% extends 'base.html' %}
+{% block title %}Buyurtmalarim - ProStroy{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Page layout ─────────────────────────────────────── */
+.orders-page { padding: 50px 0; background: var(--light-bg, #f5f6fa); min-height: 60vh; }
+.page-title  { font-size: 2rem; font-weight: 800; color: var(--secondary, #1a2332); margin-bottom: 30px; }
+
+/* ── Order card ──────────────────────────────────────── */
+.order-card { background: #fff; border-radius: 16px; overflow: hidden;
+              box-shadow: 0 2px 16px rgba(0,0,0,.07); margin-bottom: 24px;
+              transition: box-shadow .2s; }
+.order-card:hover { box-shadow: 0 6px 28px rgba(0,0,0,.13); }
+
+/* ── Order header ────────────────────────────────────── */
+.order-head { padding: 18px 24px; display: flex; justify-content: space-between;
+              align-items: center; flex-wrap: wrap; gap: 12px; }
+.order-head.st-delivered  { background: #d4edda; }
+.order-head.st-cancelled  { background: #f8d7da; }
+.order-head.st-confirmed  { background: #cce5ff; }
+.order-head.st-shipped    { background: #e8d5ff; }
+.order-head.st-processing { background: #d0eeff; }
+.order-head.st-pending    { background: #fff3cd; }
+.order-id   { font-size: 18px; font-weight: 800; color: var(--secondary, #1a2332); }
+.order-date { font-size: 13px; color: #6c757d; margin-top: 3px; }
+.status-badge { padding: 6px 16px; border-radius: 20px; font-size: 12px;
+                font-weight: 700; white-space: nowrap; }
+.st-delivered  .status-badge { background:#d4edda; color:#155724; }
+.st-cancelled  .status-badge { background:#f8d7da; color:#721c24; }
+.st-confirmed  .status-badge { background:#cce5ff; color:#004085; }
+.st-shipped    .status-badge { background:#e8d5ff; color:#5a0096; }
+.st-processing .status-badge { background:#d0eeff; color:#004e80; }
+.st-pending    .status-badge { background:#fff3cd; color:#856404; }
+
+/* ── Order body ──────────────────────────────────────── */
+.order-body { padding: 20px 24px; }
+.order-meta { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+              gap: 10px; margin-bottom: 16px; font-size: 13.5px; }
+.meta-item   { display: flex; flex-direction: column; }
+.meta-label  { color: #8b98a9; font-size: 11px; text-transform: uppercase;
+               letter-spacing: .5px; margin-bottom: 2px; }
+.meta-val    { font-weight: 600; color: #1a2332; }
+
+/* ── Geo block ───────────────────────────────────────── */
+.geo-row      { background: #f0f4f8; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.geo-title    { font-size: 13px; font-weight: 700; color: #2d3748;
+                display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.geo-address  { font-size: 12.5px; color: #4a5568; margin-bottom: 10px;
+                padding: 8px 10px; background: #fff; border-radius: 8px; border-left: 3px solid #e8500a; }
+.geo-coords   { font-size: 11px; color: #718096; font-family: monospace; margin-bottom: 10px; }
+
+/* ── Map container ───────────────────────────────────── */
+.map-wrapper  { position: relative; border-radius: 10px; overflow: hidden;
+                background: #e2e8f0; min-height: 220px; }
+.map-frame    { width: 100%; height: 220px; border: none; display: block; }
+.map-loading  { position: absolute; inset: 0; display: flex; align-items: center;
+                justify-content: center; flex-direction: column; gap: 8px;
+                font-size: 13px; color: #718096; }
+.map-spinner  { width: 32px; height: 32px; border: 3px solid #cbd5e0;
+                border-top-color: #e8500a; border-radius: 50%;
+                animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Map links ───────────────────────────────────────── */
+.map-links    { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.map-link     { padding: 6px 14px; border-radius: 6px; font-size: 11px;
+                font-weight: 700; text-decoration: none; transition: opacity .2s; }
+.map-link:hover { opacity: .8; }
+.map-link.osm    { background:#e8f5e9; color:#2e7d32; }
+.map-link.gmap   { background:#e3f2fd; color:#1565c0; }
+.map-link.yandex { background:#fff8e1; color:#f57f17; }
+
+/* ── No GPS notice ───────────────────────────────────── */
+.no-gps-notice { background: #fff8e1; border-radius: 8px; padding: 12px 14px;
+                 margin-bottom: 16px; font-size: 13px; color: #856404;
+                 display: flex; align-items: flex-start; gap: 8px; }
+
+/* ── Items ───────────────────────────────────────────── */
+.items-section { border-top: 1px solid #edf0f5; padding-top: 16px; }
+.item-row  { display: flex; align-items: center; justify-content: space-between;
+             font-size: 13.5px; padding: 8px 0;
+             border-bottom: 1px dashed #edf0f5; gap: 8px; }
+.item-thumb { width: 36px; height: 36px; border-radius: 6px; object-fit: cover;
+              flex-shrink: 0; }
+.item-name  { flex: 1; font-weight: 500; }
+.item-qty   { color: #6c757d; white-space: nowrap; }
+.item-sum   { font-weight: 700; white-space: nowrap; color: var(--primary, #e8500a); }
+.total-row  { display: flex; justify-content: space-between;
+              font-size: 16px; font-weight: 800;
+              color: var(--primary, #e8500a); padding-top: 12px; margin-top: 4px; }
+
+/* ── Empty ───────────────────────────────────────────── */
+.empty-box   { text-align: center; padding: 80px 20px; background: #fff;
+               border-radius: 16px; box-shadow: 0 2px 16px rgba(0,0,0,.07); }
+.empty-icon  { font-size: 80px; margin-bottom: 20px; }
+
+@media(max-width:600px) {
+  .order-meta { grid-template-columns: 1fr 1fr; }
+  .map-frame  { height: 180px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-section">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{% url 'shop:home' %}">🏠 Bosh sahifa</a>
+      <span class="breadcrumb-sep">›</span>
+      <span>Buyurtmalarim</span>
+    </div>
+  </div>
+</div>
+
+<div class="orders-page">
+  <div class="container">
+    <h1 class="page-title">📦 Buyurtmalarim</h1>
+
+    {% if orders %}
+      {% for order in orders %}
+      <div class="order-card">
+
+        <!-- ── Header ─────────────────────────────────────── -->
+        <div class="order-head st-{{ order.status }}">
+          <div>
+            <div class="order-id">Buyurtma #{{ order.id }}</div>
+            <div class="order-date">📅 {{ order.created_at|date:"d.m.Y H:i" }}</div>
+          </div>
+          <span class="status-badge">{{ order.get_status_display }}</span>
+        </div>
+
+        <!-- ── Body ──────────────────────────────────────── -->
+        <div class="order-body">
+
+          <!-- Meta info -->
+          <div class="order-meta">
+            <div class="meta-item">
+              <span class="meta-label">👤 Mijoz</span>
+              <span class="meta-val">{{ order.full_name }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">📱 Telefon</span>
+              <span class="meta-val">{{ order.phone }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">💳 To'lov</span>
+              <span class="meta-val">{{ order.get_payment_method_display }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">🚚 Yetkazish</span>
+              <span class="meta-val">{{ order.get_delivery_type_display }}</span>
+            </div>
+            {% if order.city %}
+            <div class="meta-item">
+              <span class="meta-label">🏙️ Shahar</span>
+              <span class="meta-val">{{ order.city }}</span>
+            </div>
+            {% endif %}
+            {% if order.address %}
+            <div class="meta-item" style="grid-column:span 2">
+              <span class="meta-label">📍 Manzil</span>
+              <span class="meta-val">{{ order.address }}</span>
+            </div>
+            {% endif %}
+            {% if order.delivery_date %}
+            <div class="meta-item">
+              <span class="meta-label">📅 Yetkazish sanasi</span>
+              <span class="meta-val">{{ order.delivery_date|date:"d.m.Y" }}</span>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- ── GPS / Xarita bloki ─────────────────────── -->
+          {% if order.latitude and order.longitude %}
+          <div class="geo-row">
+            <div class="geo-title">🛰️ Mijoz GPS joylashuvi</div>
+
+            {% if order.location_address %}
+            <div class="geo-address">
+              📍 {{ order.location_address|truncatechars:120 }}
+            </div>
+            {% endif %}
+
+            <div class="geo-coords">
+              Kenglik (lat): {{ order.latitude }} &nbsp;|&nbsp; Uzunlik (lng): {{ order.longitude }}
+            </div>
+
+            <!-- Xarita: loading → iframe JavaScript tomonidan to'ldiriladi -->
+            <div class="map-wrapper">
+              <div class="map-loading" id="map-loading-{{ order.id }}">
+                <div class="map-spinner"></div>
+                <span>Xarita yuklanmoqda…</span>
+              </div>
+              <!-- iframe src ni JS dinamik qo'yadi (bbox muammosini hal qiladi) -->
+              <iframe
+                class="map-frame osm-map"
+                id="map-{{ order.id }}"
+                data-lat="{{ order.latitude }}"
+                data-lng="{{ order.longitude }}"
+                src="about:blank"
+                loading="lazy"
+                allowfullscreen
+                style="display:none;"
+              ></iframe>
+            </div>
+
+            <!-- Havolalar -->
+            <div class="map-links">
+              <a href="https://www.openstreetmap.org/?mlat={{ order.latitude }}&mlon={{ order.longitude }}&zoom=16"
+                 target="_blank" rel="noopener" class="map-link osm">🗺️ OpenStreetMap</a>
+              <a href="https://maps.google.com/?q={{ order.latitude }},{{ order.longitude }}"
+                 target="_blank" rel="noopener" class="map-link gmap">🔵 Google Maps</a>
+              <a href="https://yandex.com/maps/?ll={{ order.longitude }},{{ order.latitude }}&z=16&pt={{ order.longitude }},{{ order.latitude }},pm2rdm"
+                 target="_blank" rel="noopener" class="map-link yandex">🟡 Yandex Maps</a>
+            </div>
+          </div>
+
+          {% elif order.delivery_type == 'delivery' %}
+          <div class="no-gps-notice">
+            <span>ℹ️</span>
+            <span>GPS manzil kiritilmagan — faqat matnli manzil bo'yicha yetkazib beriladi.</span>
+          </div>
+          {% endif %}
+
+          <!-- ── Mahsulotlar ro'yxati ────────────────────── -->
+          {% if order.items.all %}
+          <div class="items-section">
+            {% for item in order.items.all %}
+            <div class="item-row">
+              {% if item.product_image %}
+              <img src="{{ item.product_image }}"
+                   alt="{{ item.product_name }}"
+                   class="item-thumb"
+                   onerror="this.style.display='none'">
+              {% endif %}
+              <span class="item-name">{{ item.product_name }}</span>
+              <span class="item-qty">{{ item.quantity }} {{ item.unit }} × {{ item.price|floatformat:0 }} so'm</span>
+              <span class="item-sum">{{ item.subtotal|floatformat:0 }} so'm</span>
+            </div>
+            {% endfor %}
+            <div class="total-row">
+              <span>JAMI:</span>
+              <span>{{ order.total_price|floatformat:0 }} so'm</span>
+            </div>
+          </div>
+          {% endif %}
+
+          {% if order.note %}
+          <div style="margin-top:14px; font-size:13px; color:#6c757d;
+                      border-top:1px solid #edf0f5; padding-top:12px;">
+            💬 Izoh: {{ order.note }}
+          </div>
+          {% endif %}
+
+        </div><!-- /.order-body -->
+      </div><!-- /.order-card -->
+      {% endfor %}
+
+      <!-- Pagination -->
+      {% if page_obj.has_other_pages %}
+      <div style="display:flex; justify-content:center; gap:8px; margin-top:20px; flex-wrap:wrap;">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline" style="padding:8px 20px;">← Oldingi</a>
+        {% endif %}
+        <span style="display:flex; align-items:center; font-size:14px; color:#6c757d;">
+          {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline" style="padding:8px 20px;">Keyingi →</a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+    {% else %}
+    <div class="empty-box">
+      <div class="empty-icon">📦</div>
+      <h3 style="font-size:1.5rem; font-weight:700; color:var(--secondary); margin-bottom:10px;">
+        Buyurtmalar yo'q
+      </h3>
+      <p style="color:#6c757d; margin-bottom:20px;">Hali birorta buyurtma bermadingiz</p>
+      <a href="{% url 'shop:product_list' %}" class="btn btn-primary">🛍️ Xarid qilish</a>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/**
+ * OSM embed xaritasini JavaScript orqali to'g'ri yuklaymiz.
+ * bbox ni JS da hisoblaymiz (Django templateda arifmetika yo'q).
+ */
+(function () {
+  'use strict';
+
+  var DELTA = 0.005;  /* ~500m radius, zoom ~16 */
+
+  function buildOsmSrc(lat, lng) {
+    var d = DELTA;
+    return 'https://www.openstreetmap.org/export/embed.html'
+      + '?bbox=' + (lng - d).toFixed(6) + '%2C' + (lat - d).toFixed(6)
+              + '%2C' + (lng + d).toFixed(6) + '%2C' + (lat + d).toFixed(6)
+      + '&layer=mapnik'
+      + '&marker=' + lat.toFixed(6) + '%2C' + lng.toFixed(6);
+  }
+
+  function initMaps() {
+    document.querySelectorAll('.osm-map').forEach(function (iframe) {
+      var lat = parseFloat(iframe.dataset.lat);
+      var lng = parseFloat(iframe.dataset.lng);
+      if (isNaN(lat) || isNaN(lng)) return;
+
+      /* Loading elementni topish */
+      var orderId   = iframe.id.replace('map-', '');
+      var loadingEl = document.getElementById('map-loading-' + orderId);
+
+      var loaded   = false;
+      var timedOut = false;
+
+      /* Muvaffaqiyatli yuklanganda */
+      iframe.addEventListener('load', function () {
+        if (timedOut) return;
+        loaded = true;
+        clearTimeout(timer);
+        if (loadingEl) loadingEl.style.display = 'none';
+        iframe.style.display = 'block';
+      });
+
+      /* 10 sek timeout — Google Maps havolasiga o'tish */
+      var timer = setTimeout(function () {
+        if (loaded) return;
+        timedOut = true;
+        if (loadingEl) {
+          loadingEl.innerHTML = [
+            '<div style="text-align:center;padding:16px;">',
+            '⚠️ Xarita yuklanmadi.',
+            '<br><br>',
+            '<a href="https://maps.google.com/?q=', lat, ',', lng,
+            '" target="_blank" rel="noopener"',
+            ' style="background:#1a73e8;color:#fff;padding:8px 16px;border-radius:6px;',
+            'text-decoration:none;font-size:12px;font-weight:700;">',
+            '🔵 Google Maps da ko\'rish</a>',
+            '&nbsp;',
+            '<a href="https://yandex.com/maps/?ll=', lng, ',', lat, '&z=15&pt=', lng, ',', lat, ',pm2rdm"',
+            ' target="_blank" rel="noopener"',
+            ' style="background:#fc0;color:#000;padding:8px 16px;border-radius:6px;',
+            'text-decoration:none;font-size:12px;font-weight:700;">',
+            '🟡 Yandex Maps</a>',
+            '</div>'
+          ].join('');
+        }
+        iframe.style.display = 'none';
+      }, 10000);
+
+      iframe.src = buildOsmSrc(lat, lng);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMaps);
+  } else {
+    initMaps();
+  }
+})();
+</script>
+{% endblock %}

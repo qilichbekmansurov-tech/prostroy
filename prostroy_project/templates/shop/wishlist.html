@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Istaklarim - ProStroy{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-section">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'shop:home' %}">🏠 Bosh sahifa</a>
+            <span class="breadcrumb-sep">›</span>
+            <span>Istaklarim</span>
+        </div>
+    </div>
+</div>
+
+<div style="padding:40px 0; background:var(--light-bg);">
+    <div class="container">
+        <h1 style="font-size:1.8rem; font-weight:800; color:var(--secondary); margin-bottom:24px;">
+            ❤️ Istaklarim
+            {% if items %}<span style="font-size:1rem; font-weight:500; color:var(--text-gray);">({{ items|length }} ta)</span>{% endif %}
+        </h1>
+
+        {% if items %}
+        <div class="products-grid">
+            {% for item in items %}
+            {% with product=item.product %}
+            {% include 'shop/partials/product_card.html' with in_wishlist=True %}
+            {% endwith %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align:center; padding:80px 20px; background:white; border-radius:16px;">
+            <div style="font-size:80px; margin-bottom:20px;">❤️</div>
+            <h3 style="font-size:1.4rem; font-weight:700; color:var(--secondary); margin-bottom:10px;">Istaklarim bo'sh</h3>
+            <p style="color:var(--text-gray);">Yoqtirgan mahsulotlaringizni ❤️ tugmasi bilan qo'shing</p>
+            <a href="{% url 'shop:product_list' %}" class="btn btn-primary" style="margin-top:20px;">🛍️ Mahsulotlar</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

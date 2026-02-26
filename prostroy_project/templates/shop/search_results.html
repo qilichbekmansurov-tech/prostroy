@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Qidiruv: {{ query }} - ProStroy{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-section">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'shop:home' %}">🏠 Bosh sahifa</a>
+            <span class="breadcrumb-sep">›</span>
+            <span>Qidiruv</span>
+        </div>
+    </div>
+</div>
+
+<div style="padding: 40px 0;">
+    <div class="container">
+        <h1 style="font-size:1.8rem; font-weight:800; color:var(--secondary); margin-bottom:8px;">
+            🔍 Qidiruv natijalari: "{{ query }}"
+        </h1>
+        <p style="color:var(--text-gray); margin-bottom:30px;">{{ products.count }} ta natija topildi</p>
+
+        {% if products %}
+        <div class="products-grid">
+            {% for product in products %}
+            {% include 'shop/partials/product_card.html' %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align:center; padding:80px 20px; background:white; border-radius:16px;">
+            <div style="font-size:64px; margin-bottom:20px;">🔍</div>
+            <h3 style="font-size:1.4rem; font-weight:700; color:var(--secondary); margin-bottom:10px;">Natija topilmadi</h3>
+            <p style="color:var(--text-gray);">"{{ query }}" bo'yicha hech narsa topilmadi. Boshqa kalit so'z bilan qidiring.</p>
+            <a href="{% url 'shop:product_list' %}" class="btn btn-primary" style="margin-top:20px;">Barcha mahsulotlar</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

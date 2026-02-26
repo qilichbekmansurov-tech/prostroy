@@ -1,0 +1,205 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ProStroy - Qurilish Materiallari Do'koni{% endblock %}</title>
+    <meta name="description" content="{% block description %}ProStroy - Yuqori sifatli qurilish materiallari, santexnika, elektr jihozlari va boshqa qurilish uchun kerakli mahsulotlar{% endblock %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏗️</text></svg>">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Messages -->
+<div class="messages-container">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">
+                {% if message.tags == 'success' %}✅{% elif message.tags == 'error' or message.tags == 'danger' %}❌{% elif message.tags == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<!-- Header -->
+<header class="site-header">
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="container">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span>📞 +998 71 200 00 00 | 📧 info@prostroy.uz</span>
+                <span>
+                    {% if user.is_authenticated %}
+                        Salom, <strong>{{ user.first_name|default:user.username }}</strong>! |
+                        <a href="{% url 'shop:profile' %}">Profilim</a> |
+                        <a href="{% url 'shop:my_orders' %}">Buyurtmalar</a> |
+                        <a href="{% url 'shop:wishlist' %}">❤️ Istaklarim</a> |
+                        <a href="{% url 'shop:logout' %}">Chiqish</a>
+                    {% else %}
+                        <a href="{% url 'shop:login' %}">Kirish</a> |
+                        <a href="{% url 'shop:register' %}">Ro'yxat</a>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation -->
+    <div class="container">
+        <nav class="main-nav">
+            <a href="{% url 'shop:home' %}" class="logo">
+                <div class="logo-icon">🏗️</div>
+                Pro<span>Stroy</span>
+            </a>
+
+            <form class="search-form" action="{% url 'shop:search' %}" method="get">
+                <div class="input-group" style="display:flex;">
+                    <input type="text" name="q" placeholder="Mahsulot qidiring..." 
+                           value="{{ request.GET.q }}" class="search-input"
+                           style="flex:1; border-radius:30px 0 0 30px;">
+                    <button type="submit" style="border-radius:0 30px 30px 0;">🔍</button>
+                </div>
+            </form>
+
+            <div class="nav-actions">
+                <a href="{% url 'shop:product_list' %}" class="nav-btn">
+                    <span class="icon">🛍️</span>
+                    <span>Mahsulotlar</span>
+                </a>
+                <a href="{% url 'shop:cart_detail' %}" class="nav-btn">
+                    <span class="icon">🛒</span>
+                    <span>Savat</span>
+                    {% if cart_count > 0 %}
+                        <span class="cart-badge">{{ cart_count }}</span>
+                    {% endif %}
+                </a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'shop:my_orders' %}" class="nav-btn">
+                    <span class="icon">📦</span>
+                    <span>Buyurtmalar</span>
+                </a>
+                {% endif %}
+            </div>
+        </nav>
+    </div>
+
+    <!-- Category Navigation -->
+    <nav class="category-nav">
+        <div class="container">
+            <ul>
+                <li><a href="{% url 'shop:product_list' %}" {% if request.resolver_match.url_name == 'product_list' and not request.GET.category %}class="active"{% endif %}>🏠 Barcha mahsulotlar</a></li>
+                {% for category in categories %}
+                <li><a href="{% url 'shop:category_detail' category.slug %}"
+                       {% if request.resolver_match.kwargs.slug == category.slug %}class="active"{% endif %}>
+                    {{ category.icon }} {{ category.name }}
+                </a></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </nav>
+</header>
+
+<!-- Main Content -->
+<main>
+    {% block content %}
+    {% endblock %}
+</main>
+
+<!-- Newsletter -->
+{% block newsletter %}
+<section class="newsletter-section">
+    <div class="container">
+        <h2>📬 Yangiliklar va chegirmalar</h2>
+        <p>Eng yaxshi takliflar to'g'ridan-to'g'ri emailingizga</p>
+        <form class="newsletter-form" action="{% url 'shop:newsletter' %}" method="post">
+            {% csrf_token %}
+            <input type="email" name="email" placeholder="Email manzilingiz..." required>
+            <button type="submit">Obuna bo'lish</button>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+<!-- Footer -->
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="footer-logo">🏗️ Pro<span style="color:var(--primary)">Stroy</span></div>
+                <p class="footer-desc">
+                    ProStroy - O'zbekistondagi eng yirik qurilish materiallari online do'koni.
+                    Sifat va qulay narxlar kafolatlangan!
+                </p>
+                <div class="footer-social">
+                    <a href="#" class="social-btn" title="Telegram">📱</a>
+                    <a href="#" class="social-btn" title="Instagram">📸</a>
+                    <a href="#" class="social-btn" title="Facebook">💬</a>
+                    <a href="#" class="social-btn" title="YouTube">▶️</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Kategoriyalar</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'shop:product_list' %}">Barcha mahsulotlar</a></li>
+                    {% for cat in categories|slice:":5" %}
+                    <li><a href="{% url 'shop:category_detail' cat.slug %}">{{ cat.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Foydali havolalar</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'shop:about' %}">Biz haqimizda</a></li>
+                    <li><a href="{% url 'shop:contact' %}">Aloqa</a></li>
+                    <li><a href="{% url 'shop:product_list' %}">Mahsulotlar</a></li>
+                    <li><a href="{% url 'shop:cart_detail' %}">Savat</a></li>
+                    {% if user.is_authenticated %}
+                    <li><a href="{% url 'shop:my_orders' %}">Buyurtmalarim</a></li>
+                    {% else %}
+                    <li><a href="{% url 'shop:login' %}">Kirish</a></li>
+                    <li><a href="{% url 'shop:register' %}">Ro'yxatdan o'tish</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Bog'lanish</h4>
+                <div class="footer-contact-item">
+                    <span class="icon">📍</span>
+                    <span>Toshkent sh., Chilonzor t., Bunyodkor ko'ch. 1</span>
+                </div>
+                <div class="footer-contact-item">
+                    <span class="icon">📞</span>
+                    <a href="tel:+998712000000" style="color:#90a4ae">+998 71 200 00 00</a>
+                </div>
+                <div class="footer-contact-item">
+                    <span class="icon">📱</span>
+                    <a href="tel:+998901234567" style="color:#90a4ae">+998 90 123 45 67</a>
+                </div>
+                <div class="footer-contact-item">
+                    <span class="icon">📧</span>
+                    <a href="mailto:info@prostroy.uz" style="color:#90a4ae">info@prostroy.uz</a>
+                </div>
+                <div class="footer-contact-item">
+                    <span class="icon">🕐</span>
+                    <span>Du-Sha: 9:00 - 19:00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="container">
+            <p>© 2024 ProStroy. Barcha huquqlar himoyalangan. | Qurilish materiallari do'koni</p>
+        </div>
+    </div>
+</footer>
+
+<!-- Scroll to top -->
+<button id="scrollTop" style="display:none; position:fixed; bottom:30px; right:30px; width:50px; height:50px; border-radius:50%; background:var(--primary); color:white; border:none; cursor:pointer; font-size:20px; align-items:center; justify-content:center; box-shadow:0 4px 20px rgba(232,80,10,0.4); z-index:999;">↑</button>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

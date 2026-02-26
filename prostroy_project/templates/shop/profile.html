@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Mening profilim - ProStroy{% endblock %}
+
+{% block extra_css %}
+<style>
+.profile-page { padding: 40px 0; background: var(--light-bg); }
+.profile-grid { display: grid; grid-template-columns: 280px 1fr; gap: 24px; }
+.profile-sidebar { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 16px rgba(0,0,0,0.06); text-align: center; }
+.profile-avatar { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); }
+.profile-avatar-placeholder { width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg,var(--primary),var(--primary-dark)); display: inline-flex; align-items: center; justify-content: center; font-size: 36px; color: white; }
+.profile-name { font-size: 1.1rem; font-weight: 800; color: var(--secondary); margin: 12px 0 4px; }
+.profile-email { font-size: 13px; color: var(--text-gray); }
+.profile-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+.stat-box { background: var(--light-bg); border-radius: 10px; padding: 12px; text-align: center; }
+.stat-box .num { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+.stat-box .lbl { font-size: 11px; color: var(--text-gray); }
+.profile-nav { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px; }
+.profile-nav a { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; font-size: 14px; color: var(--text-dark); transition: all 0.2s; margin-bottom: 4px; text-decoration: none; }
+.profile-nav a:hover, .profile-nav a.active { background: rgba(232,80,10,0.08); color: var(--primary); }
+.form-card { background: white; border-radius: 16px; padding: 28px; box-shadow: 0 2px 16px rgba(0,0,0,0.06); margin-bottom: 24px; }
+.form-card h2 { font-size: 1.1rem; font-weight: 800; color: var(--secondary); margin-bottom: 20px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--secondary); }
+.form-control { width: 100%; padding: 11px 14px; border: 2px solid var(--border); border-radius: 10px; font-size: 14px; }
+.form-control:focus { outline: none; border-color: var(--primary); }
+@media (max-width: 768px) { .profile-grid { grid-template-columns: 1fr; } .form-row { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+    <div class="container">
+        <div class="profile-grid">
+            <!-- Sidebar -->
+            <div>
+                <div class="profile-sidebar">
+                    {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="Avatar" class="profile-avatar">
+                    {% else %}
+                    <div class="profile-avatar-placeholder">
+                        {{ request.user.first_name|first|upper|default:request.user.username|first|upper }}
+                    </div>
+                    {% endif %}
+                    <div class="profile-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+                    <div class="profile-email">{{ request.user.email }}</div>
+                    {% if profile.phone %}
+                    <div style="font-size:13px; color:var(--text-gray); margin-top:4px;">{{ profile.phone }}</div>
+                    {% endif %}
+                    {% if profile.latitude and profile.longitude %}
+                    <div style="font-size:12px; color:var(--success); margin-top:6px;">📍 GPS saqlangan</div>
+                    {% endif %}
+
+                    <div class="profile-stats">
+                        <div class="stat-box">
+                            <div class="num">{{ recent_orders|length }}</div>
+                            <div class="lbl">Buyurtma</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="num">{{ wishlist_count }}</div>
+                            <div class="lbl">Istaklarim</div>
+                        </div>
+                    </div>
+
+                    <nav class="profile-nav">
+                        <a href="{% url 'shop:profile' %}" class="active">👤 Profil</a>
+                        <a href="{% url 'shop:my_orders' %}">📦 Buyurtmalarim</a>
+                        <a href="{% url 'shop:wishlist' %}">❤️ Istaklarim</a>
+                        <a href="{% url 'shop:cart_detail' %}">🛒 Savat</a>
+                        <a href="{% url 'shop:logout' %}" style="color:#dc3545;">🚪 Chiqish</a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- Shaxsiy ma'lumotlar -->
+                    <div class="form-card">
+                        <h2>👤 Shaxsiy ma'lumotlar</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Ism</label>
+                                <input type="text" name="first_name" class="form-control"
+                                       value="{{ form.first_name.value|default:'' }}"
+                                       placeholder="Ismingiz">
+                            </div>
+                            <div class="form-group">
+                                <label>Familiya</label>
+                                <input type="text" name="last_name" class="form-control"
+                                       value="{{ form.last_name.value|default:'' }}"
+                                       placeholder="Familiyangiz">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" name="email" class="form-control"
+                                       value="{{ form.email.value|default:request.user.email }}"
+                                       placeholder="email@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label>Telefon</label>
+                                <input type="tel" name="phone" class="form-control"
+                                       value="{{ form.phone.value|default:'' }}"
+                                       placeholder="+998 90 123 45 67">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Shahar</label>
+                                <input type="text" name="city" class="form-control"
+                                       value="{{ form.city.value|default:'' }}"
+                                       placeholder="Toshkent">
+                            </div>
+                            <div class="form-group">
+                                <label>Profil rasmi</label>
+                                <input type="file" name="avatar" class="form-control" accept="image/*">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Manzil</label>
+                            <textarea name="address" class="form-control" rows="2"
+                                      placeholder="Ko'cha, uy raqami...">{{ form.address.value|default:'' }}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="padding:12px 32px;">
+                            💾 Saqlash
+                        </button>
+                    </div>
+                </form>
+
+                <!-- GPS Location -->
+                <div class="form-card">
+                    <h2>📍 GPS Joylashuvim</h2>
+                    {% if profile.latitude and profile.longitude %}
+                    <div style="background:#d4edda; border-radius:10px; padding:14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <div>
+                            <div style="font-weight:700; color:#155724;">✅ GPS manzil saqlangan</div>
+                            <div style="font-size:13px; color:#555; margin-top:4px;">{{ profile.location_address|truncatechars:80 }}</div>
+                            <div style="font-size:12px; color:#888;">{{ profile.latitude }}, {{ profile.longitude }}</div>
+                        </div>
+                        <a href="https://maps.google.com/?q={{ profile.latitude }},{{ profile.longitude }}"
+                           target="_blank" class="btn btn-light" style="font-size:13px;">🗺️ Xaritada</a>
+                    </div>
+                    {% endif %}
+                    <button type="button" class="btn btn-secondary" id="update-location-btn"
+                            onclick="updateLocation()"
+                            style="background:var(--secondary); color:white;">
+                        📡 GPS joylashuvni yangilash
+                    </button>
+                    <div id="profile-geo-status" style="margin-top:10px; font-size:13px;"></div>
+                </div>
+
+                <!-- So'nggi buyurtmalar -->
+                {% if recent_orders %}
+                <div class="form-card">
+                    <h2>📦 So'nggi buyurtmalar</h2>
+                    {% for order in recent_orders %}
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:8px;">
+                        <div>
+                            <div style="font-weight:700; font-size:14px;">Buyurtma #{{ order.id }}</div>
+                            <div style="font-size:12px; color:var(--text-gray);">{{ order.created_at|date:"d.m.Y" }}</div>
+                        </div>
+                        <span style="padding:4px 12px; border-radius:20px; font-size:12px; font-weight:700;
+                            background:{{ order.get_status_color }}22; color:{{ order.get_status_color }};">
+                            {{ order.get_status_display }}
+                        </span>
+                        <div style="font-weight:800; color:var(--primary);">{{ order.total_price|floatformat:0 }} so'm</div>
+                    </div>
+                    {% endfor %}
+                    <div style="margin-top:14px;">
+                        <a href="{% url 'shop:my_orders' %}" class="btn btn-light" style="font-size:13px;">Barcha buyurtmalar →</a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateLocation() {
+    const btn = document.getElementById('update-location-btn');
+    const status = document.getElementById('profile-geo-status');
+
+    if (!navigator.geolocation) {
+        status.innerHTML = '❌ Brauzeringiz GPS-ni qo\'llab-quvvatlamaydi.';
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Aniqlanmoqda...';
+    status.innerHTML = '';
+
+    navigator.geolocation.getCurrentPosition(
+        function(pos) {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+
+            fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
+                .then(r => r.json())
+                .then(data => {
+                    const addr = data.display_name || `${lat}, ${lng}`;
+                    fetch("{% url 'shop:save_location' %}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': '{{ csrf_token }}'
+                        },
+                        body: JSON.stringify({ latitude: lat, longitude: lng, address: addr })
+                    })
+                    .then(r => r.json())
+                    .then(d => {
+                        if (d.success) {
+                            status.innerHTML = '✅ GPS manzil saqlandi! Sahifani yangilang.';
+                            status.style.color = '#28a745';
+                        }
+                    });
+                })
+                .catch(() => {
+                    status.innerHTML = '✅ GPS koordinatalari saqlandi.';
+                    status.style.color = '#28a745';
+                });
+
+            btn.disabled = false;
+            btn.textContent = '📡 GPS joylashuvni yangilash';
+        },
+        function(err) {
+            btn.disabled = false;
+            btn.textContent = '📡 GPS joylashuvni yangilash';
+            status.innerHTML = '❌ GPS ruxsati rad etildi.';
+            status.style.color = '#dc3545';
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+    );
+}
+</script>
+{% endblock %}

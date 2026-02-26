@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }} - ProStroy{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-section">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'shop:home' %}">🏠 Bosh sahifa</a>
+            <span class="breadcrumb-sep">›</span>
+            <a href="{% url 'shop:product_list' %}">Mahsulotlar</a>
+            <span class="breadcrumb-sep">›</span>
+            <span>{{ category.name }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- Category Hero -->
+<div style="background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-light) 100%); padding:40px 0; color:white; text-align:center;">
+    <div class="container">
+        <div style="font-size:64px; margin-bottom:15px;">{{ category.icon }}</div>
+        <h1 style="font-size:2.2rem; font-weight:800; margin-bottom:10px;">{{ category.name }}</h1>
+        <p style="color:#b0bec5;">{{ category.description }}</p>
+        <p style="color:var(--primary-light); font-size:14px; margin-top:10px;">{{ products.count }} ta mahsulot mavjud</p>
+    </div>
+</div>
+
+<div style="padding: 40px 0;">
+    <div class="container">
+        <!-- Sort -->
+        <div style="display:flex; justify-content:flex-end; margin-bottom:25px; gap:10px; align-items:center;">
+            <span style="font-size:14px; color:var(--text-gray);">Saralash:</span>
+            <a href="?sort=newest" class="btn btn-sm {% if sort == 'newest' %}btn-primary{% else %}btn-light{% endif %}">Yangi</a>
+            <a href="?sort=price_asc" class="btn btn-sm {% if sort == 'price_asc' %}btn-primary{% else %}btn-light{% endif %}">Arzon</a>
+            <a href="?sort=price_desc" class="btn btn-sm {% if sort == 'price_desc' %}btn-primary{% else %}btn-light{% endif %}">Qimmat</a>
+            <a href="?sort=name" class="btn btn-sm {% if sort == 'name' %}btn-primary{% else %}btn-light{% endif %}">A-Z</a>
+        </div>
+
+        {% if products %}
+        <div class="products-grid">
+            {% for product in products %}
+            {% include 'shop/partials/product_card.html' %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align:center; padding:80px 20px; background:white; border-radius:16px;">
+            <div style="font-size:64px; margin-bottom:20px;">{{ category.icon }}</div>
+            <h3 style="font-size:1.4rem; font-weight:700; color:var(--secondary); margin-bottom:10px;">Bu kategoriyada mahsulotlar yo'q</h3>
+            <p style="color:var(--text-gray);">Admin paneldan mahsulotlar qo'shing</p>
+            <a href="/admin/shop/product/add/" class="btn btn-primary" style="margin-top:20px;">Mahsulot qo'shish →</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

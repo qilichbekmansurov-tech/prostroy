@@ -1,0 +1,70 @@
+<div class="product-card">
+    <div class="product-image" style="position:relative;">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="product-placeholder" style="display:none;">{{ product.category.icon|default:'📦' }}</div>
+        {% else %}
+            <div class="product-placeholder">{{ product.category.icon|default:'📦' }}</div>
+        {% endif %}
+
+        <div class="product-badges">
+            {% if product.is_new %}<span class="badge badge-new">YANGI</span>{% endif %}
+            {% if product.discount_percent > 0 %}<span class="badge badge-sale">-{{ product.discount_percent }}%</span>{% endif %}
+            {% if product.is_featured %}<span class="badge badge-featured">⭐ TOP</span>{% endif %}
+        </div>
+
+        <!-- Wishlist button -->
+        {% if request.user.is_authenticated %}
+        <button class="wishlist-btn {% if product.id in wishlist_ids or in_wishlist %}active{% endif %}"
+                onclick="toggleWishlist({{ product.id }}, this)"
+                data-product-id="{{ product.id }}"
+                title="Istaklarga qo'shish"
+                style="position:absolute; top:10px; right:10px; background:white; border:none; border-radius:50%; width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.15); font-size:18px; transition:all 0.3s;">
+            {% if product.id in wishlist_ids or in_wishlist %}❤️{% else %}🤍{% endif %}
+        </button>
+        {% endif %}
+    </div>
+
+    <div class="product-info">
+        <div class="product-category">{{ product.category.name }}</div>
+        <a href="{{ product.get_absolute_url }}" class="product-name">{{ product.name }}</a>
+
+        {% if product.brand %}
+        <div class="product-brand">🏷️ {{ product.brand }}</div>
+        {% endif %}
+
+        {% if product.avg_rating > 0 %}
+        <div style="font-size:12px; color:var(--accent); margin-bottom:4px;">
+            {% with rating=product.avg_rating|floatformat:0 %}
+            {% for i in "12345" %}{% if forloop.counter <= rating|add:"0" %}⭐{% endif %}{% endfor %}
+            {% endwith %}
+            <span style="color:var(--text-gray); font-size:11px;">({{ product.review_count }})</span>
+        </div>
+        {% endif %}
+
+        <div class="product-price">
+            <span class="price-current">{{ product.price|floatformat:0 }} so'm</span>
+            {% if product.old_price %}
+            <span class="price-old">{{ product.old_price|floatformat:0 }} so'm</span>
+            {% endif %}
+            <span class="price-unit">/ {{ product.unit }}</span>
+        </div>
+
+        <div class="product-stock">
+            {% if product.is_in_stock %}
+                <span class="stock-available">✅ Mavjud ({{ product.stock }} {{ product.unit }})</span>
+            {% else %}
+                <span class="stock-unavailable">❌ Tugagan</span>
+            {% endif %}
+        </div>
+
+        <form class="add-to-cart-form" action="{% url 'shop:add_to_cart' product.id %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="add-to-cart-btn" {% if not product.is_in_stock %}disabled{% endif %}>
+                🛒 Savatga qo'shish
+            </button>
+        </form>
+    </div>
+</div>

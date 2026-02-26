@@ -1,0 +1,598 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Buyurtma berish - ProStroy{% endblock %}
+{% block newsletter %}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ─── Layout ─────────────────────────────────────────── */
+.checkout-page { padding: 40px 0; background: var(--light-bg); }
+.checkout-grid { display: grid; grid-template-columns: 1fr 380px; gap: 30px; align-items: flex-start; }
+
+/* ─── Form cards ─────────────────────────────────────── */
+.form-card { background: #fff; border-radius: 16px; padding: 28px 30px;
+             box-shadow: 0 2px 20px rgba(0,0,0,.06); margin-bottom: 24px; }
+.form-card h2 { font-size: 1.15rem; font-weight: 800; color: var(--secondary);
+                margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600;
+                    color: var(--secondary); margin-bottom: 6px; }
+.form-control { width: 100%; padding: 11px 14px; border: 2px solid var(--border);
+                border-radius: 10px; font-size: 14px; transition: border-color .3s;
+                box-sizing: border-box; }
+.form-control:focus { outline: none; border-color: var(--primary); }
+.form-control.error-field { border-color: #dc3545; }
+.field-error { color: #dc3545; font-size: 12px; margin-top: 4px; display: block; }
+
+/* ─── Form errors ────────────────────────────────────── */
+.form-errors-alert { background: #fff5f5; border: 2px solid #dc3545;
+                     border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; }
+.form-errors-alert h4 { color: #dc3545; font-size: 14px; font-weight: 700; margin: 0 0 8px; }
+.form-errors-alert ul { margin: 0; padding-left: 20px; color: #dc3545; font-size: 13px; }
+
+/* ─── Delivery options ───────────────────────────────── */
+.delivery-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.delivery-option { position: relative; }
+.delivery-option input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+.delivery-option label { display: flex; flex-direction: column; align-items: center;
+                         padding: 16px; border: 2px solid var(--border); border-radius: 12px;
+                         cursor: pointer; transition: all .3s; text-align: center; }
+.delivery-option label .icon  { font-size: 28px; margin-bottom: 6px; }
+.delivery-option label .title { font-weight: 700; font-size: 14px; }
+.delivery-option label .sub   { font-size: 12px; color: var(--text-gray); }
+.delivery-option input:checked + label { border-color: var(--primary); background: rgba(232,80,10,.05); }
+
+/* ─── Payment options ────────────────────────────────── */
+.payment-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.payment-option { position: relative; }
+.payment-option input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+.payment-option label { display: flex; align-items: center; gap: 10px; padding: 14px;
+                        border: 2px solid var(--border); border-radius: 10px;
+                        cursor: pointer; transition: all .3s; font-size: 14px; font-weight: 600; }
+.payment-option label .icon { font-size: 22px; }
+.payment-option input:checked + label { border-color: var(--primary); background: rgba(232,80,10,.05); }
+
+/* ─── Geolocation card ───────────────────────────────── */
+.geo-card { border-radius: 14px; padding: 20px; margin-bottom: 16px;
+            background: linear-gradient(135deg, #1a2332, #253346); color: #fff; }
+.geo-card h4 { font-size: 14px; font-weight: 700; margin: 0 0 6px;
+               display: flex; align-items: center; gap: 6px; }
+.geo-card p  { font-size: 12px; color: #b0bec5; margin: 0 0 14px; }
+
+.geo-btn { display: flex; align-items: center; justify-content: center; gap: 8px;
+           background: var(--primary); color: #fff; border: none;
+           padding: 11px 22px; border-radius: 8px; font-size: 13px;
+           font-weight: 700; cursor: pointer; transition: all .3s; width: 100%; }
+.geo-btn:hover:not(:disabled) { background: var(--primary-dark); transform: translateY(-1px); }
+.geo-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+.geo-result { margin-top: 12px; display: none; background: rgba(255,255,255,.1);
+              border-radius: 8px; padding: 10px 12px; }
+.geo-result.show { display: block; }
+.geo-result .geo-addr  { font-size: 12px; color: #e2e8f0; margin-bottom: 4px; }
+.geo-result .geo-coord { font-size: 11px; color: #90a4ae; font-family: monospace; }
+
+.geo-status { margin-top: 10px; font-size: 12px; color: #b0bec5;
+              display: flex; align-items: center; gap: 6px; }
+.geo-status.success { color: #66bb6a; }
+.geo-status.error   { color: #ef5350; }
+
+/* HTTPS warning banner */
+.geo-warn { background: rgba(255,193,7,.15); border: 1px solid rgba(255,193,7,.4);
+            border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
+            font-size: 12px; color: #ffe082; display: flex; gap: 8px; align-items: flex-start; }
+
+/* ─── Order summary ──────────────────────────────────── */
+.order-summary { background: #fff; border-radius: 16px; padding: 24px;
+                 box-shadow: 0 2px 20px rgba(0,0,0,.06); position: sticky; top: 100px; }
+.order-summary h3 { font-size: 1.1rem; font-weight: 800; color: var(--secondary); margin-bottom: 20px; }
+.summary-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.summary-item img, .summary-item .img-placeholder {
+  width: 52px; height: 52px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+.summary-item .img-placeholder { background: var(--light-bg);
+  display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.summary-item .info { flex: 1; }
+.summary-item .item-name  { font-size: 13px; font-weight: 600; line-height: 1.4; }
+.summary-item .item-qty   { font-size: 12px; color: var(--text-gray); margin-top: 2px; }
+.summary-item .item-price { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.summary-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; }
+.summary-row.total { font-size: 18px; font-weight: 800; color: var(--primary);
+                     border-top: 2px solid var(--border); margin-top: 8px; padding-top: 12px; }
+
+/* Coupon */
+.coupon-form { display: flex; gap: 8px; margin-top: 12px; }
+.coupon-form input { flex: 1; padding: 10px 12px; border: 2px solid var(--border);
+                     border-radius: 8px; font-size: 13px; text-transform: uppercase; }
+.coupon-form button { padding: 10px 16px; background: var(--secondary); color: #fff;
+                      border: none; border-radius: 8px; font-size: 13px;
+                      font-weight: 600; cursor: pointer; white-space: nowrap; }
+
+@media (max-width: 768px) {
+  .checkout-grid { grid-template-columns: 1fr; }
+  .form-row       { grid-template-columns: 1fr; }
+  .order-summary  { position: static; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-section">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{% url 'shop:home' %}">🏠 Bosh sahifa</a>
+      <span class="breadcrumb-sep">›</span>
+      <a href="{% url 'shop:cart_detail' %}">Savat</a>
+      <span class="breadcrumb-sep">›</span>
+      <span>Buyurtma berish</span>
+    </div>
+  </div>
+</div>
+
+<div class="checkout-page">
+  <div class="container">
+    <h1 style="font-size:1.8rem; font-weight:800; color:var(--secondary); margin-bottom:24px;">
+      📝 Buyurtma berish
+    </h1>
+
+    <div class="checkout-grid">
+
+      <!-- ────────────── LEFT: Form ────────────────────── -->
+      <div>
+
+        {% if form.errors %}
+        <div class="form-errors-alert">
+          <h4>⚠️ Quyidagi xatolarni to'g'rilang:</h4>
+          <ul>
+            {% for field in form %}
+              {% for error in field.errors %}
+                <li><strong>{{ field.label }}</strong>: {{ error }}</li>
+              {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <form method="post" id="checkout-form" novalidate>
+          {% csrf_token %}
+
+          <!-- Hidden GPS fields -->
+          <input type="hidden" name="latitude"         id="geo-lat"     value="">
+          <input type="hidden" name="longitude"        id="geo-lng"     value="">
+          <input type="hidden" name="location_address" id="geo-address" value="">
+
+          <!-- ── 1. Shaxsiy ma'lumotlar ──────────────── -->
+          <div class="form-card">
+            <h2>👤 Shaxsiy ma'lumotlar</h2>
+            <div class="form-row">
+              <div class="form-group">
+                <label>To'liq ism *</label>
+                <input type="text" name="full_name" id="id_full_name"
+                       class="form-control {% if form.full_name.errors %}error-field{% endif %}"
+                       value="{{ form.full_name.value|default:'' }}"
+                       placeholder="Ism va familiya" autocomplete="name">
+                {% for e in form.full_name.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+              </div>
+              <div class="form-group">
+                <label>Telefon *</label>
+                <input type="tel" name="phone" id="id_phone"
+                       class="form-control {% if form.phone.errors %}error-field{% endif %}"
+                       value="{{ form.phone.value|default:'' }}"
+                       placeholder="+998 90 123 45 67" autocomplete="tel">
+                {% for e in form.phone.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" name="email" class="form-control"
+                     value="{{ form.email.value|default:'' }}"
+                     placeholder="email@example.com" autocomplete="email">
+            </div>
+          </div>
+
+          <!-- ── 2. Yetkazib berish turi ─────────────── -->
+          <div class="form-card">
+            <h2>🚚 Yetkazib berish turi</h2>
+            <div class="delivery-options">
+              <div class="delivery-option">
+                <input type="radio" name="delivery_type" value="delivery" id="del-delivery"
+                       {% if form.delivery_type.value != 'pickup' %}checked{% endif %}>
+                <label for="del-delivery">
+                  <span class="icon">🚛</span>
+                  <span class="title">Yetkazib berish</span>
+                  <span class="sub">1-2 kun ichida, bepul</span>
+                </label>
+              </div>
+              <div class="delivery-option">
+                <input type="radio" name="delivery_type" value="pickup" id="del-pickup"
+                       {% if form.delivery_type.value == 'pickup' %}checked{% endif %}>
+                <label for="del-pickup">
+                  <span class="icon">🏪</span>
+                  <span class="title">O'zi olib ketish</span>
+                  <span class="sub">Do'kondan, tekin</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── 3. Manzil + GPS ────────────────────── -->
+          <div class="form-card" id="address-section">
+            <h2>📍 Yetkazib berish manzili</h2>
+
+            <!-- GPS card -->
+            <div class="geo-card">
+              <h4>🛰️ GPS joylashuvni aniqlash</h4>
+              <p>Aniq yetkazib berish uchun joylashuvingizni yuboring. Bu ixtiyoriy, lekin tavsiya etiladi.</p>
+
+              <!-- HTTPS ogohlantirish (JS tomonidan ko'rsatiladi) -->
+              <div class="geo-warn" id="geo-http-warn" style="display:none;">
+                ⚠️ Sayt HTTP da ishlayapti. GPS faqat HTTPS yoki localhost da ishlaydi.
+                Manzilingizni qo'lda kiriting.
+              </div>
+
+              <button type="button" class="geo-btn" id="geo-btn" onclick="getLocation()">
+                <span id="geo-btn-icon">📍</span>
+                <span id="geo-btn-text">Joylashuvni aniqlash</span>
+              </button>
+
+              <div class="geo-result" id="geo-result">
+                <div class="geo-addr"  id="geo-addr-text"></div>
+                <div class="geo-coord" id="geo-coord-text"></div>
+              </div>
+              <div class="geo-status" id="geo-status"></div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Shahar <span id="city-req">*</span></label>
+                <input type="text" name="city" id="id_city"
+                       class="form-control {% if form.city.errors %}error-field{% endif %}"
+                       value="{{ form.city.value|default:'Toshkent' }}"
+                       placeholder="Toshkent" autocomplete="address-level2">
+                {% for e in form.city.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+              </div>
+              <div class="form-group">
+                <label>Pochta indeksi</label>
+                <input type="text" name="zip_code" class="form-control"
+                       value="{{ form.zip_code.value|default:'' }}" placeholder="100000">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Manzil <span id="addr-req">*</span></label>
+              <textarea name="address" id="address-input"
+                        class="form-control {% if form.address.errors %}error-field{% endif %}"
+                        rows="3"
+                        placeholder="Ko'cha, uy raqami, kvartira...">{{ form.address.value|default:'' }}</textarea>
+              {% for e in form.address.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+            </div>
+
+            <div class="form-group">
+              <label>Yetkazib berish sanasi</label>
+              <input type="date" name="delivery_date" id="delivery-date" class="form-control"
+                     value="{{ form.delivery_date.value|default:'' }}">
+            </div>
+          </div>
+
+          <!-- ── 4. To'lov usuli ─────────────────────── -->
+          <div class="form-card">
+            <h2>💳 To'lov usuli</h2>
+            <div class="payment-options">
+              <div class="payment-option">
+                <input type="radio" name="payment_method" value="cash" id="pay-cash"
+                       {% if not form.payment_method.value or form.payment_method.value == 'cash' %}checked{% endif %}>
+                <label for="pay-cash"><span class="icon">💵</span> Naqd pul</label>
+              </div>
+              <div class="payment-option">
+                <input type="radio" name="payment_method" value="card" id="pay-card"
+                       {% if form.payment_method.value == 'card' %}checked{% endif %}>
+                <label for="pay-card"><span class="icon">💳</span> Karta</label>
+              </div>
+              <div class="payment-option">
+                <input type="radio" name="payment_method" value="transfer" id="pay-transfer"
+                       {% if form.payment_method.value == 'transfer' %}checked{% endif %}>
+                <label for="pay-transfer"><span class="icon">🏦</span> Bank o'tkazmasi</label>
+              </div>
+              <div class="payment-option">
+                <input type="radio" name="payment_method" value="online" id="pay-online"
+                       {% if form.payment_method.value == 'online' %}checked{% endif %}>
+                <label for="pay-online"><span class="icon">📱</span> Online to'lov</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── 5. Izoh ─────────────────────────────── -->
+          <div class="form-card">
+            <h2>📝 Qo'shimcha izoh</h2>
+            <textarea name="note" class="form-control" rows="3"
+                      placeholder="Yetkazuvchiga izoh, maxsus talab...">{{ form.note.value|default:'' }}</textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg"
+                  style="width:100%; font-size:16px; padding:16px;" id="submit-btn">
+            ✅ Buyurtmani tasdiqlash
+          </button>
+        </form>
+      </div>
+
+      <!-- ────────────── RIGHT: Summary ──────────────── -->
+      <div class="order-summary">
+        <h3>🛒 Buyurtma ({{ cart.total_items }} mahsulot)</h3>
+
+        {% for item in cart.items.all %}
+        <div class="summary-item">
+          {% if item.product.image %}
+          <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}"
+               onerror="this.style.display='none'">
+          {% else %}
+          <div class="img-placeholder">{{ item.product.category.icon }}</div>
+          {% endif %}
+          <div class="info">
+            <div class="item-name">{{ item.product.name|truncatechars:38 }}</div>
+            <div class="item-qty">{{ item.quantity }} {{ item.product.unit }}
+              × {{ item.product.price|floatformat:0 }} so'm</div>
+          </div>
+          <div class="item-price">{{ item.subtotal|floatformat:0 }} so'm</div>
+        </div>
+        {% endfor %}
+
+        <div class="summary-row" style="margin-top:12px;">
+          <span>Mahsulotlar:</span>
+          <span>{{ cart.total_price|floatformat:0 }} so'm</span>
+        </div>
+        <div class="summary-row">
+          <span>Yetkazib berish:</span>
+          <span style="color:var(--success);">Bepul 🎉</span>
+        </div>
+        {% if discount_amount > 0 %}
+        <div class="summary-row" style="color:var(--success);">
+          <span>Chegirma ({{ coupon.code }}):</span>
+          <span>-{{ discount_amount|floatformat:0 }} so'm</span>
+        </div>
+        {% endif %}
+        <div class="summary-row total">
+          <span>JAMI:</span>
+          <span>{{ final_total|floatformat:0 }} so'm</span>
+        </div>
+
+        <!-- Kupon -->
+        <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+          <div style="font-size:13px; font-weight:600; margin-bottom:8px;">🎫 Kupon kodi</div>
+          {% if coupon %}
+          <div style="background:#d4edda; border-radius:8px; padding:10px;
+                      display:flex; justify-content:space-between; align-items:center; font-size:13px;">
+            <span>✅ <strong>{{ coupon.code }}</strong> qo'llandi</span>
+            <form action="{% url 'shop:remove_coupon' %}" method="post" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" style="background:none;border:none;color:#dc3545;cursor:pointer;font-size:18px;">✕</button>
+            </form>
+          </div>
+          {% else %}
+          <form action="{% url 'shop:apply_coupon' %}" method="post" class="coupon-form">
+            {% csrf_token %}
+            <input type="text" name="coupon_code" placeholder="KUPON KODI">
+            <button type="submit">Qo'llash</button>
+          </form>
+          {% endif %}
+        </div>
+
+        <div style="margin-top:16px; text-align:center; font-size:12px; color:var(--text-gray);">
+          🔒 Xavfsiz buyurtma. Ma'lumotlaringiz himoyalangan.
+        </div>
+      </div>
+
+    </div><!-- /.checkout-grid -->
+  </div><!-- /.container -->
+</div><!-- /.checkout-page -->
+{% endblock %}
+
+{% block extra_js %}
+<script>
+'use strict';
+
+/* ─── Delivery toggle ─── */
+var isPickup = false;
+
+function toggleAddressSection(deliveryType) {
+  var section   = document.getElementById('address-section');
+  var cityReq   = document.getElementById('city-req');
+  var addrReq   = document.getElementById('addr-req');
+  isPickup = (deliveryType === 'pickup');
+  if (section)  section.style.opacity = isPickup ? '0.5' : '1';
+  if (cityReq)  cityReq.style.display = isPickup ? 'none' : 'inline';
+  if (addrReq)  addrReq.style.display = isPickup ? 'none' : 'inline';
+}
+
+document.querySelectorAll('input[name="delivery_type"]').forEach(function (r) {
+  r.addEventListener('change', function () { toggleAddressSection(this.value); });
+  if (r.checked) toggleAddressSection(r.value);
+});
+
+/* ─── Minimal sana: bugundan kichik bo'lmasin ─── */
+var dateInput = document.getElementById('delivery-date');
+if (dateInput) {
+  var today = new Date();
+  var yyyy = today.getFullYear();
+  var mm   = String(today.getMonth() + 1).padStart(2, '0');
+  var dd   = String(today.getDate()).padStart(2, '0');
+  dateInput.min = yyyy + '-' + mm + '-' + dd;
+}
+
+/* ─── Form submit: oddiy validatsiya ─── */
+document.getElementById('checkout-form').addEventListener('submit', function (e) {
+  var btn  = document.getElementById('submit-btn');
+  var name = document.getElementById('id_full_name').value.trim();
+  var tel  = document.getElementById('id_phone').value.trim();
+
+  if (!name || !tel) {
+    e.preventDefault();
+    alert("Iltimos, ism va telefon raqamni to'ldiring!");
+    return;
+  }
+  if (!isPickup) {
+    var addr = document.getElementById('address-input').value.trim();
+    var city = document.getElementById('id_city').value.trim();
+    if (!addr || !city) {
+      e.preventDefault();
+      alert("Iltimos, shahar va manzilni to'ldiring!");
+      return;
+    }
+  }
+  btn.disabled = true;
+  btn.textContent = '⏳ Yuborilmoqda…';
+});
+
+/* ════════════════════════
+   GEOLOCATION — To'liq ishlaydigan versiya
+   ════════════════════════ */
+
+/* CSRF token olish yordamchi funksiya */
+function _getCsrf() {
+  var m = document.cookie.match(/(^|;)\s*csrftoken=([^;]+)/);
+  return m ? m[2] : '';
+}
+
+/* Dastlabki HTTPS tekshiruvi */
+(function () {
+  var isHttp = (location.protocol === 'http:');
+  var isLocal = (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+  if (isHttp && !isLocal) {
+    var warn = document.getElementById('geo-http-warn');
+    var btn  = document.getElementById('geo-btn');
+    if (warn) warn.style.display = 'flex';
+    if (btn)  { btn.disabled = true; btn.title = 'GPS faqat HTTPS da ishlaydi'; }
+  }
+})();
+
+function setGeoStatus(msg, cls) {
+  var el = document.getElementById('geo-status');
+  if (!el) return;
+  el.innerHTML = msg;
+  el.className = 'geo-status' + (cls ? ' ' + cls : '');
+}
+
+function getLocation() {
+  var btn     = document.getElementById('geo-btn');
+  var btnIcon = document.getElementById('geo-btn-icon');
+  var btnText = document.getElementById('geo-btn-text');
+  var result  = document.getElementById('geo-result');
+
+  if (!navigator.geolocation) {
+    setGeoStatus('❌ Brauzeringiz GPS ni qo\'llab-quvvatlamaydi. Manzilingizni qo\'lda kiriting.', 'error');
+    return;
+  }
+
+  btn.disabled        = true;
+  btnIcon.textContent = '⏳';
+  btnText.textContent = 'Aniqlanmoqda…';
+  setGeoStatus('📡 GPS signali qidirilmoqda… (10-30 sek kuting)', '');
+  if (result) result.classList.remove('show');
+
+  navigator.geolocation.getCurrentPosition(
+    /* SUCCESS */
+    function (pos) {
+      var lat = Math.round(pos.coords.latitude  * 1e7) / 1e7;
+      var lng = Math.round(pos.coords.longitude * 1e7) / 1e7;
+      var acc = Math.round(pos.coords.accuracy);
+
+      /* Hidden maydonlarni to'ldirish */
+      document.getElementById('geo-lat').value = lat;
+      document.getElementById('geo-lng').value = lng;
+
+      btnIcon.textContent = '✅';
+      btnText.textContent = 'Joylashuv aniqlandi!';
+      btn.disabled        = false;
+
+      /* Darhol koordinatani ko'rsat */
+      var coordEl = document.getElementById('geo-coord-text');
+      if (coordEl) coordEl.textContent = 'GPS: ' + lat + ', ' + lng + ' (aniqlik: ±' + acc + 'm)';
+      if (result) result.classList.add('show');
+      setGeoStatus('✅ GPS aniqlandi! Manzil yuklanmoqda…', 'success');
+
+      /* Nominatim orqali manzilni aniqlash */
+      var nominatimUrl = 'https://nominatim.openstreetmap.org/reverse'
+        + '?format=json&lat=' + lat + '&lon=' + lng
+        + '&zoom=18&accept-language=uz,ru,en';
+
+      fetch(nominatimUrl, {
+        headers: { 'Accept-Language': 'uz,ru,en', 'User-Agent': 'ProStroyApp/1.0' }
+      })
+      .then(function (r) {
+        if (!r.ok) throw new Error('Nominatim ' + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        var addr = data.display_name || (lat + ', ' + lng);
+        document.getElementById('geo-address').value = addr;
+
+        var addrEl = document.getElementById('geo-addr-text');
+        if (addrEl) addrEl.textContent = '📍 ' + addr.slice(0, 120);
+
+        /* Manzil maydonini auto-to'ldirish */
+        var addrInput = document.getElementById('address-input');
+        if (addrInput && !addrInput.value.trim() && data.address) {
+          var a = data.address;
+          var parts = [];
+          if (a.road || a.pedestrian) parts.push(a.road || a.pedestrian);
+          if (a.house_number)         parts.push(a.house_number);
+          if (a.suburb || a.quarter)  parts.push(a.suburb || a.quarter);
+          if (a.neighbourhood)        parts.push(a.neighbourhood);
+          if (parts.length) addrInput.value = parts.join(', ');
+          else addrInput.value = addr.split(',').slice(0,3).join(',');
+        }
+
+        /* Shaharni auto-to'ldirish */
+        var cityInput = document.getElementById('id_city');
+        if (cityInput && data.address) {
+          var c = data.address;
+          var cityName = c.city || c.town || c.village || c.county || c.state || '';
+          if (cityName && !cityInput.value.trim()) cityInput.value = cityName;
+        }
+
+        setGeoStatus('✅ GPS manzil muvaffaqiyatli aniqlandi! Aniqlik: ±' + acc + ' m', 'success');
+        _saveLocationToServer(lat, lng, addr);
+      })
+      .catch(function (e) {
+        /* Geocoding ishlamasa — faqat koordinatni ishlat */
+        var coord = lat + ', ' + lng;
+        document.getElementById('geo-address').value = coord;
+        var addrEl = document.getElementById('geo-addr-text');
+        if (addrEl) addrEl.textContent = '📍 ' + coord;
+        setGeoStatus('✅ GPS aniqlandi: ' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ' (manzil aniqlanmadi)', 'success');
+        _saveLocationToServer(lat, lng, coord);
+      });
+    },
+
+    /* ERROR */
+    function (err) {
+      btn.disabled        = false;
+      btnIcon.textContent = '📍';
+      btnText.textContent = 'Qayta urinish';
+
+      var MSGS = {
+        1: '🔒 <strong>Ruxsat berilmadi.</strong> Brauzer manzil satridagi 🔒 yoki ⓘ belgisini bosib GPS ga ruxsat bering, so\'ngra qaytadan bosing.',
+        2: '📡 GPS signal topilmadi. Ko\'chaga chiqing yoki Wi-Fi ni yoqib qayta urinib ko\'ring.',
+        3: '⏱️ Vaqt tugadi (15 sek). Internet va GPS ni tekshirib qayta urinib ko\'ring.',
+      };
+      setGeoStatus(MSGS[err.code] || ('❌ GPS xatosi (kod ' + err.code + '). Manzilingizni qo\'lda kiriting.'), 'error');
+    },
+
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 }
+  );
+}
+
+function _saveLocationToServer(lat, lng, address) {
+  fetch("{% url 'shop:save_location' %}", {
+    method:  'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken':  _getCsrf()
+    },
+    body: JSON.stringify({ latitude: lat, longitude: lng, address: address })
+  }).catch(function () { /* sessiyaga saqlash muvaffaqiyatsiz - zararli emas */ });
+}
+</script>
+{% endblock %}

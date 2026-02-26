@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}ProStroy - Qurilish Materiallari Do'koni Toshkent{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;">
+            <div class="hero-content">
+                <div class="hero-badge">⭐ O'zbekistoning #1 qurilish do'koni</div>
+                <h1>Qurilish uchun <span>eng yaxshi</span> materiallar!</h1>
+                <p>Sifatli qurilish materiallari, santexnika, elektr jihozlari va ko'p narsa bir joyda. Tez yetkazib berish kafolatlangan!</p>
+                <div class="hero-buttons">
+                    <a href="{% url 'shop:product_list' %}" class="btn btn-primary btn-lg">🛍️ Xarid qilish</a>
+                    <a href="{% url 'shop:about' %}" class="btn btn-outline btn-lg">Biz haqimizda →</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <h3>5000+</h3>
+                        <p>Mahsulot turi</p>
+                    </div>
+                    <div class="hero-stat">
+                        <h3>15 000+</h3>
+                        <p>Mamnun mijoz</p>
+                    </div>
+                    <div class="hero-stat">
+                        <h3>10+</h3>
+                        <p>Yil tajriba</p>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="hero-image-card">
+                    🏗️
+                    <div style="font-size:14px; color:#b0bec5; margin-top:15px;">Qurilish. Yangilash. Yaratish.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="features-section">
+    <div class="container">
+        <div class="features-grid">
+            <div class="feature-item">
+                <span class="feature-icon">🚚</span>
+                <h4>Tez yetkazib berish</h4>
+                <p>Toshkent bo'ylab 1-2 kun ichida yetkazib beramiz</p>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">✅</span>
+                <h4>Sifat kafolati</h4>
+                <p>Barcha mahsulotlar sertifikatga ega va sifat tekshiruvidan o'tgan</p>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">💰</span>
+                <h4>Qulay narxlar</h4>
+                <p>Bozor narxidan past narxlarda professional mahsulotlar</p>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">🔧</span>
+                <h4>Mutaxassis maslahati</h4>
+                <p>Har qanday savolga 7/24 yordam berishga tayyormiz</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories -->
+<section class="categories-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">📦 Katalog</div>
+            <h2 class="section-title">Mahsulot kategoriyalari</h2>
+            <p class="section-subtitle">Kerakli materialni toping va buyurtma bering</p>
+        </div>
+        {% if categories %}
+        <div class="category-grid">
+            {% for category in categories %}
+            <a href="{% url 'shop:category_detail' category.slug %}" class="category-card">
+                <span class="category-icon">{{ category.icon }}</span>
+                <h3>{{ category.name }}</h3>
+                <p>{{ category.description|truncatechars:60 }}</p>
+                <div class="category-count">{{ category.products.count }} mahsulot →</div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align:center; padding:40px; color:#999;">
+            <p>Hali kategoriyalar qo'shilmagan. Admin paneldan kategoriyalar yarating.</p>
+            <a href="/admin/" class="btn btn-primary" style="margin-top:15px;">Admin panel →</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Featured Products -->
+{% if featured_products %}
+<section class="products-section" style="background: white;">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">⭐ Tanlov</div>
+            <h2 class="section-title">Tanlangan mahsulotlar</h2>
+            <p class="section-subtitle">Eng sifatli va mashhur mahsulotlarimiz</p>
+        </div>
+        <div class="products-grid">
+            {% for product in featured_products %}
+            {% include 'shop/partials/product_card.html' %}
+            {% endfor %}
+        </div>
+        <div style="text-align:center; margin-top:40px;">
+            <a href="{% url 'shop:product_list' %}" class="btn btn-dark btn-lg">Barcha mahsulotlar →</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- New Products -->
+{% if new_products %}
+<section class="products-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">🆕 Yangi</div>
+            <h2 class="section-title">Yangi mahsulotlar</h2>
+            <p class="section-subtitle">Yangi kelgan mahsulotlar bilan tanishing</p>
+        </div>
+        <div class="products-grid">
+            {% for product in new_products %}
+            {% include 'shop/partials/product_card.html' %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Promo Banner -->
+<section style="padding: 60px 0; background: linear-gradient(135deg, #1a2332 0%, #253346 100%);">
+    <div class="container">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:30px;">
+            <div style="background:rgba(255,255,255,0.05); border-radius:16px; padding:40px; border:1px solid rgba(255,255,255,0.1); text-align:center;">
+                <div style="font-size:48px; margin-bottom:15px;">🔨</div>
+                <h3 style="color:white; font-size:1.4rem; margin-bottom:10px;">Professional asboblar</h3>
+                <p style="color:#90a4ae; margin-bottom:20px;">Bosch, Stanley va boshqa brendlar</p>
+                <a href="{% url 'shop:product_list' %}" class="btn btn-primary">Ko'rish →</a>
+            </div>
+            <div style="background:rgba(232,80,10,0.1); border-radius:16px; padding:40px; border:1px solid rgba(232,80,10,0.2); text-align:center;">
+                <div style="font-size:48px; margin-bottom:15px;">💥</div>
+                <h3 style="color:white; font-size:1.4rem; margin-bottom:10px;">Chegirma mahsulotlar</h3>
+                <p style="color:#90a4ae; margin-bottom:20px;">30% gacha chegirma! Miqdor cheklangan</p>
+                <a href="{% url 'shop:product_list' %}" class="btn btn-primary">Xarid qilish →</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Popular Products -->
+{% if popular_products %}
+<section class="products-section" style="background:white;">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge">🔥 Trend</div>
+            <h2 class="section-title">Eng ko'p ko'rilgan</h2>
+            <p class="section-subtitle">Mijozlar tomonidan eng ko'p ko'rilgan mahsulotlar</p>
+        </div>
+        <div class="products-grid">
+            {% for product in popular_products %}
+            {% include 'shop/partials/product_card.html' %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

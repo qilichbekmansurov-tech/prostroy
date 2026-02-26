@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Buyurtma qabul qilindi - ProStroy{% endblock %}
+{% block newsletter %}{% endblock %}
+
+{% block content %}
+<div class="order-success-page">
+    <div class="container" style="max-width:700px;">
+        <div class="form-card" style="text-align:center;">
+            <span class="success-icon">🎉</span>
+            <h1 style="font-size:2.2rem; font-weight:800; color:var(--secondary); margin-bottom:15px;">
+                Buyurtma qabul qilindi!
+            </h1>
+            <p style="color:var(--text-gray); font-size:1.1rem; margin-bottom:30px;">
+                Buyurtma raqami: <strong style="color:var(--primary);">#{{ order.id }}</strong>
+            </p>
+
+            <div style="background:var(--light-bg); border-radius:12px; padding:25px; margin-bottom:30px; text-align:left;">
+                <h3 style="font-size:16px; font-weight:700; margin-bottom:15px;">📋 Buyurtma ma'lumotlari</h3>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:14px;">
+                    <div><span style="color:var(--text-gray);">Mijoz:</span> <strong>{{ order.full_name }}</strong></div>
+                    <div><span style="color:var(--text-gray);">Telefon:</span> <strong>{{ order.phone }}</strong></div>
+                    <div><span style="color:var(--text-gray);">Shahar:</span> <strong>{{ order.city }}</strong></div>
+                    <div><span style="color:var(--text-gray);">To'lov:</span> <strong>{{ order.get_payment_method_display }}</strong></div>
+                    <div style="grid-column:span 2;"><span style="color:var(--text-gray);">Manzil:</span> <strong>{{ order.address }}</strong></div>
+                </div>
+            </div>
+
+            <div style="background:#d4edda; border-radius:12px; padding:20px; margin-bottom:30px;">
+                <p style="color:#155724; font-size:15px;">
+                    📞 Tez orada operatorimiz siz bilan bog'lanadi va yetkazib berish vaqtini tasdiqlaydi.
+                    Bizning telefon: <strong>+998 71 200 00 00</strong>
+                </p>
+            </div>
+
+            <div style="display:flex; gap:15px; justify-content:center; flex-wrap:wrap;">
+                <a href="{% url 'shop:home' %}" class="btn btn-primary btn-lg">🏠 Bosh sahifaga</a>
+                <a href="{% url 'shop:product_list' %}" class="btn btn-dark btn-lg">🛍️ Xaridni davom ettirish</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'shop:my_orders' %}" class="btn btn-light btn-lg">📦 Buyurtmalarim</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
